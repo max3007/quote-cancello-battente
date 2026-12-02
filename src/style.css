@@ -1,0 +1,499 @@
+:root {
+  --paper: #eef1f3;
+  --sheet: #ffffff;
+  --ink: #1c2733;
+  --ink-soft: #55616d;
+  --line: #c9d0d6;
+  --signal: #ffc20e;
+  --bad: #b3261e;
+  --bad-bg: #fbe9e7;
+  --good: #2e6b3f;
+  --good-bg: #e6f2e9;
+  --warn-bg: #fff4d1;
+  --radius: 6px;
+
+  color-scheme: light;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.top {
+  padding: 1rem 1rem 0.75rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+.top h1 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.sub {
+  color: #b9c3cc;
+  font-size: 0.9rem;
+}
+
+.layout {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Drawing first on phones: the installer checks the picture against the site. */
+.sheet {
+  order: -1;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.5rem;
+}
+
+.caption {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  padding: 0.25rem 0.25rem 0;
+}
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sheet {
+    order: 0;
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Segmented controls */
+.seg {
+  display: flex;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.seg label {
+  flex: 1;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+}
+
+.seg span {
+  display: block;
+  padding: 0.7rem 0.5rem;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--sheet);
+}
+
+.seg input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.seg input:focus-visible + span {
+  outline: 3px solid var(--signal);
+  outline-offset: -5px;
+}
+
+/* Fields */
+.fields {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem 1.6rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field span {
+  font-weight: 600;
+}
+
+.field small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.field em {
+  font-style: normal;
+  color: var(--ink-soft);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  font-size: 1.15rem;
+  text-align: right;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.field select {
+  grid-column: 2 / 4;
+  font-size: 1rem;
+  text-align: left;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--signal);
+}
+
+body[data-mode="design"] .field[data-mode="check"],
+body[data-mode="check"] .field[data-mode="design"] {
+  display: none;
+}
+
+/* Results */
+#results h2 {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.4rem;
+}
+
+#results h2:first-child {
+  margin-top: 0;
+}
+
+.hint {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0.4rem 0;
+}
+
+.status {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  border-left: 6px solid;
+}
+
+.status p + p {
+  margin-top: 0.4rem;
+}
+
+.status ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.status.good {
+  background: var(--good-bg);
+  border-color: var(--good);
+}
+
+.status.warn {
+  background: var(--warn-bg);
+  border-color: var(--signal);
+}
+
+.status.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+
+.headline {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.picks button {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.picks button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 6px 0 0 var(--signal);
+}
+
+.picks button:focus-visible,
+.link:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.ab {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.sep {
+  display: inline-block;
+  width: 0.9rem;
+}
+
+.meta {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+}
+
+.tag.good {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.tag.warn {
+  background: var(--warn-bg);
+  color: #6b4e00;
+}
+
+.link {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.quotes {
+  margin: 0;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.quotes div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.quotes div + div {
+  border-top: 1px solid var(--line);
+}
+
+.quotes dt {
+  font-weight: 600;
+}
+
+.quotes dt small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.quotes dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Drawing */
+#drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+}
+
+#drawing .pillar {
+  fill: url(#hatch);
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 1.5);
+}
+
+#drawing .hatch {
+  stroke: var(--ink-soft);
+  stroke-width: calc(var(--u) * 0.8);
+}
+
+#drawing .axis {
+  stroke: var(--ink-soft);
+  stroke-width: calc(var(--u) * 0.8);
+  stroke-dasharray: calc(var(--u) * 12) calc(var(--u) * 4) calc(var(--u) * 2)
+    calc(var(--u) * 4);
+}
+
+#drawing .leaf {
+  fill: #dde3e8;
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 1.5);
+}
+
+#drawing .leaf.ghost {
+  fill: none;
+  stroke-dasharray: calc(var(--u) * 6) calc(var(--u) * 4);
+  stroke-width: calc(var(--u) * 1);
+}
+
+#drawing .hinge {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 1.5);
+}
+
+#drawing .bracket {
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 4);
+}
+
+#drawing .act {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+#drawing .act.ghost {
+  opacity: 0.18;
+}
+
+#drawing .pivot {
+  fill: var(--signal);
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 1.5);
+}
+
+#drawing .arc {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: calc(var(--u) * 1);
+}
+
+#drawing .dim {
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 1);
+}
+
+#drawing .tick {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+#drawing .ext {
+  stroke: var(--ink-soft);
+  stroke-width: calc(var(--u) * 0.6);
+}
+
+#drawing .chip rect {
+  fill: var(--signal);
+  stroke: var(--ink);
+  stroke-width: calc(var(--u) * 0.8);
+}
+
+#drawing .chip text {
+  fill: var(--ink);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+#drawing .note {
+  fill: var(--ink-soft);
+}
+
+/* Footer notes */
+.notes {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  font-size: 0.9rem;
+}
+
+.notes h2 {
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.notes ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.1rem;
+}
+
+.notes li + li {
+  margin-top: 0.25rem;
+}
+
+.source {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}

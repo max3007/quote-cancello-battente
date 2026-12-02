@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1c2733" />
+    <title>Quote Phobos BT – cancello a battente</title>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Quote di installazione Phobos BT</h1>
+      <p class="sub">Cancello a battente, attuatore lineare esterno</p>
+    </header>
+
+    <main class="layout">
+      <section class="controls" aria-label="Dati del cancello">
+        <fieldset class="seg" aria-label="Modello">
+          <label
+            ><input type="radio" name="model" value="A25" checked /><span
+              >A25</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="model" value="A40" /><span
+              >A40</span
+            ></label
+          >
+        </fieldset>
+
+        <fieldset class="seg" aria-label="Cosa vuoi fare">
+          <label
+            ><input type="radio" name="mode" value="design" checked /><span
+              >Trova a e b</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="mode" value="check" /><span
+              >Verifica quote</span
+            ></label
+          >
+        </fieldset>
+
+        <form id="inputs" class="fields" autocomplete="off">
+          <label class="field" data-mode="check">
+            <span>a <small>cardine → perno posteriore</small></span>
+            <input
+              name="a"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+            />
+            <em>mm</em>
+          </label>
+          <label class="field" data-mode="check">
+            <span>b <small>asse anta → perno posteriore</small></span>
+            <input
+              name="b"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+            />
+            <em>mm</em>
+          </label>
+          <label class="field">
+            <span>x <small>asse anta → filo pilastro</small></span>
+            <input
+              name="x"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              required
+            />
+            <em>mm</em>
+          </label>
+          <label class="field" data-mode="design">
+            <span>Apertura minima</span>
+            <input
+              name="minAlpha"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="180"
+              step="1"
+            />
+            <em>°</em>
+          </label>
+          <label class="field">
+            <span>Spessore anta <small>facoltativo</small></span>
+            <input
+              name="thickness"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+            />
+            <em>mm</em>
+          </label>
+          <label class="field">
+            <span>Peso anta <small>facoltativo, tab. 1</small></span>
+            <select name="weight">
+              <option value="">non indicato</option>
+              <option value="125">125 kg</option>
+              <option value="250">250 kg</option>
+            </select>
+          </label>
+        </form>
+
+        <div id="results" aria-live="polite"></div>
+      </section>
+
+      <section class="sheet" aria-label="Schema in pianta">
+        <div id="drawing"></div>
+        <p class="caption">
+          Schema in pianta in scala, solo indicativo. Le quote numeriche vengono
+          dalle tabelle del manuale BFT.
+        </p>
+      </section>
+    </main>
+
+    <footer class="notes">
+      <h2>Dal manuale</h2>
+      <ul>
+        <li>Lascia un margine di corsa di 5–10 mm a fine corsa.</li>
+        <li>
+          Staffa anteriore e posteriore allineate, con le asole verso l'alto;
+          fuori piano massimo ±30 mm.
+        </li>
+        <li>
+          Le tabelle sono calcolate per ante spesse 20 mm (A25) e 40 mm (A40):
+          verifica sempre che non ci siano collisioni tra cancello e attuatore.
+        </li>
+        <li>Usa le battute d'arresto a terra in apertura e in chiusura.</li>
+      </ul>
+      <p class="source">
+        Fonte: BFT Phobos BT A25 / A40, manuale D812105 00100_02, fig. B. La
+        distanza della staffa anteriore dal cardine è ricavata come C − a con le
+        staffe allineate.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
