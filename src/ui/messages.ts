@@ -1,4 +1,5 @@
-import type { ActuatorModel } from "../data/types";
+import type { ActuatorModel, RecommendedModel } from "../data/types";
+import type { RecommendedCheck, RecommendedWarning } from "../core/recommended";
 import type { VerifyResult, WarningCode } from "../core/lookup";
 
 export function warningText(
@@ -28,5 +29,22 @@ export function warningText(
       return `Il manuale ammette questa combinazione solo con la ${model.bracketOnlyCells?.bracket}.`;
     case "OPTIONAL_BRACKET":
       return `Z = ${r.z} mm supera la staffa in dotazione: serve la ${r.rearBracket?.name} (Z ${r.rearBracket?.zMin}–${r.rearBracket?.zMax} mm), da acquistare a parte.`;
+  }
+}
+
+export function recommendedWarningText(
+  code: RecommendedWarning,
+  model: RecommendedModel,
+  r: RecommendedCheck,
+): string {
+  switch (code) {
+    case "X_ABOVE_MAX":
+      return `x supera i ${model.xMax} mm ammessi dal manuale: ricava una nicchia nel pilastro per mantenere b.`;
+    case "Z_TOO_SMALL":
+      return `Z = ${r.z} mm: il manuale chiede almeno ${model.zMin} mm, altrimenti l'attuatore urta il pilastro.`;
+    case "AB_DIFFERENCE":
+      return `a e b differiscono di più di ${model.maxAbDifference} mm: la velocità dell'anta varierà molto durante la corsa.`;
+    case "STROKE_TOO_SHORT":
+      return `Per 90° servirebbe una corsa di ${r.strokeFor90} mm, il ${model.name} arriva a ${model.maxStroke} mm. Riduci a o b.`;
   }
 }

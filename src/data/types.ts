@@ -40,7 +40,9 @@ export interface RearBracket {
   optional: boolean;
 }
 
+/** Model whose manual gives an a x b -> alpha table. */
 export interface ActuatorModel {
+  kind?: "table";
   /** Stable identifier, e.g. "bft-phobos-bt-a25". */
   id: string;
   brand: string;
@@ -121,3 +123,48 @@ export function needsSpecialBracket(
     model.bracketOnlyCells?.cells.some((c) => c.a === a && c.b === b) ?? false
   );
 }
+
+/** One installation the manual recommends, in this app's a/b/x convention. */
+export interface RecommendedConfig {
+  /** Opening angle the configuration is meant for, in degrees. */
+  alpha: number;
+  a: number;
+  b: number;
+  /** Useful stroke C to set, in mm. */
+  stroke: number;
+  /** Largest x for this configuration, in mm. */
+  xMax: number;
+  /** Smallest Z = b - x for this configuration, in mm. */
+  zMin: number;
+}
+
+/**
+ * Model whose manual gives only a few recommended configurations plus the
+ * rules a + b = C for 90° and a + b < C beyond 90°, with no angle table.
+ */
+export interface RecommendedModel {
+  kind: "recommended";
+  id: string;
+  brand: string;
+  family: string;
+  name: string;
+  source: string;
+  /** Distance from rear pivot to front bracket (L in FAAC manuals), mm. */
+  fixingDistanceC: number;
+  /** Largest useful stroke the model allows, in mm. */
+  maxStroke: number;
+  /** Smallest Z = b - x over all configurations, in mm (inclusive). */
+  zMin: number;
+  /** Largest x over all configurations, in mm. */
+  xMax: number;
+  /** Largest recommended difference between a and b, in mm. */
+  maxAbDifference: number;
+  /** How the manual names a, b and x, e.g. "a = B, b = A, x = D". */
+  manualLabels: string;
+  configs: readonly RecommendedConfig[];
+}
+
+export type Model = ActuatorModel | RecommendedModel;
+
+export const isRecommended = (m: Model): m is RecommendedModel =>
+  m.kind === "recommended";

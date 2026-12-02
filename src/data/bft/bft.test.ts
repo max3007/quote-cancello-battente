@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findModel } from "../catalog";
+import { findTableModel } from "../catalog";
 import {
   cellAlpha,
   isOptimal,
@@ -8,7 +8,7 @@ import {
 } from "../types";
 
 const model = (id: string): ActuatorModel => {
-  const m = findModel(id);
+  const m = findTableModel(id);
   if (!m) throw new Error(`unknown model ${id}`);
   return m;
 };

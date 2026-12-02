@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findModel } from "../data/catalog";
+import { findTableModel } from "../data/catalog";
 import { verify } from "./lookup";
 import { suggest } from "./suggest";
 
-const A25 = findModel("bft-phobos-bt-a25")!;
-const A40 = findModel("bft-phobos-bt-a40")!;
+const A25 = findTableModel("bft-phobos-bt-a25")!;
+const A40 = findTableModel("bft-phobos-bt-a40")!;
 
 describe("suggest", () => {
   it("puts optimal cells first", () => {
@@ -63,8 +63,8 @@ describe("suggest", () => {
 });
 
 describe("suggest with B-series limits", () => {
-  const B25 = findModel("bft-phobos-bt-b25")!;
-  const B40 = findModel("bft-phobos-bt-b40")!;
+  const B25 = findTableModel("bft-phobos-bt-b25")!;
+  const B40 = findTableModel("bft-phobos-bt-b40")!;
 
   it("returns nothing when x exceeds the model's maximum", () => {
     expect(suggest({ model: B25, x: 181, minAlpha: 85 })).toEqual([]);
@@ -97,7 +97,7 @@ describe("suggest with B-series limits", () => {
 
 describe("suggest on irregular grids", () => {
   it("offers the Lux cells with the printed a and b", () => {
-    const lux = findModel("bft-lux")!;
+    const lux = findTableModel("bft-lux")!;
     const list = suggest({ model: lux, x: 0, minAlpha: 110 });
     expect(list.map((s) => `${s.a}/${s.b}`)).toContain("135/90");
     for (const s of list) {
@@ -108,7 +108,7 @@ describe("suggest on irregular grids", () => {
 
   it("marks Lux G cells that need the 110 mm bracket", () => {
     const list = suggest({
-      model: findModel("bft-lux-g")!,
+      model: findTableModel("bft-lux-g")!,
       x: 0,
       minAlpha: 100,
     });
@@ -124,7 +124,7 @@ describe("suggest on irregular grids", () => {
 describe("suggest ranking with bracket-only cells", () => {
   it("lists Lux G cells that need the 110 mm bracket last", () => {
     const list = suggest({
-      model: findModel("bft-lux-g")!,
+      model: findTableModel("bft-lux-g")!,
       x: 0,
       minAlpha: 95,
     });

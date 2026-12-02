@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ALL_MODELS, BRANDS, DEFAULT_MODEL, findModel } from "./catalog";
-import { cellAlpha, type ActuatorModel } from "./types";
+import { cellAlpha, isRecommended, type ActuatorModel } from "./types";
+
+const TABLE_MODELS = ALL_MODELS.filter(
+  (m): m is ActuatorModel => !isRecommended(m),
+);
 
 /**
  * Cells where the manual itself breaks the "larger b never opens wider" rule,
@@ -12,7 +16,7 @@ const KNOWN_COLUMN_ANOMALIES: Record<string, readonly string[]> = {
   "bft-phobos-ac-a50": ["100/150", "110/150", "120/140", "190/200"],
 };
 
-describe.each(ALL_MODELS)("$name table data", (model: ActuatorModel) => {
+describe.each(TABLE_MODELS)("$name table data", (model: ActuatorModel) => {
   it("has one row per b value and one column per a value", () => {
     expect(model.alpha).toHaveLength(model.bValues.length);
     for (const row of model.alpha)

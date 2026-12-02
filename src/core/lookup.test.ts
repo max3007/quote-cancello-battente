@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findModel } from "../data/catalog";
+import { findTableModel } from "../data/catalog";
 import { tableAlpha, thicknessRange, verify } from "./lookup";
 
-const A25 = findModel("bft-phobos-bt-a25")!;
-const A40 = findModel("bft-phobos-bt-a40")!;
+const A25 = findTableModel("bft-phobos-bt-a25")!;
+const A40 = findTableModel("bft-phobos-bt-a40")!;
 const codes = (r: ReturnType<typeof verify>) => r.warnings.map((w) => w.code);
 
 describe("tableAlpha", () => {
@@ -119,8 +119,8 @@ describe("verify", () => {
 });
 
 describe("verify with B-series limits", () => {
-  const B25 = findModel("bft-phobos-bt-b25")!;
-  const B40 = findModel("bft-phobos-bt-b40")!;
+  const B25 = findTableModel("bft-phobos-bt-b25")!;
+  const B40 = findTableModel("bft-phobos-bt-b40")!;
 
   it("flags x above the model's maximum", () => {
     expect(codes(verify({ model: B25, a: 140, b: 260, x: 190 }))).toContain(
@@ -157,7 +157,7 @@ describe("verify with B-series limits", () => {
 });
 
 describe("verify with bracket-only cells", () => {
-  const LUX_G = findModel("bft-lux-g")!;
+  const LUX_G = findTableModel("bft-lux-g")!;
 
   it("flags a shaded cell", () => {
     expect(codes(verify({ model: LUX_G, a: 235, b: 95, x: 0 }))).toEqual([

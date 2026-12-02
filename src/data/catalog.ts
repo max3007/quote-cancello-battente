@@ -17,11 +17,20 @@ import {
 import { LUX, LUX_G } from "./bft/lux";
 import { ORO } from "./bft/oro";
 import { P7_P45 } from "./bft/p-series";
-import type { ActuatorModel } from "./types";
+import {
+  FAAC_400,
+  FAAC_400_LONG,
+  FAAC_415,
+  FAAC_415_L,
+  FAAC_S418_NO_STOPS,
+  FAAC_S418_OPEN_STOP,
+  FAAC_S418_STOPS,
+} from "./faac/faac";
+import { isRecommended, type ActuatorModel, type Model } from "./types";
 
 export interface Brand {
   name: string;
-  models: readonly ActuatorModel[];
+  models: readonly Model[];
 }
 
 export const BRANDS: readonly Brand[] = [
@@ -47,11 +56,21 @@ export const BRANDS: readonly Brand[] = [
       P7_P45,
     ],
   },
+  {
+    name: "FAAC",
+    models: [
+      FAAC_415,
+      FAAC_415_L,
+      FAAC_S418_STOPS,
+      FAAC_S418_OPEN_STOP,
+      FAAC_S418_NO_STOPS,
+      FAAC_400,
+      FAAC_400_LONG,
+    ],
+  },
 ];
 
-export const ALL_MODELS: readonly ActuatorModel[] = BRANDS.flatMap(
-  (b) => b.models,
-);
+export const ALL_MODELS: readonly Model[] = BRANDS.flatMap((b) => b.models);
 
 export const DEFAULT_MODEL: ActuatorModel = PHOBOS_BT_A25;
 
@@ -61,7 +80,13 @@ const LEGACY_IDS: Record<string, string> = {
   A40: "bft-phobos-bt-a40",
 };
 
-export function findModel(id: string): ActuatorModel | undefined {
+export function findModel(id: string): Model | undefined {
   const resolved = LEGACY_IDS[id] ?? id;
   return ALL_MODELS.find((m) => m.id === resolved);
+}
+
+/** Like findModel, for a model with an angle table. */
+export function findTableModel(id: string): ActuatorModel | undefined {
+  const m = findModel(id);
+  return m && !isRecommended(m) ? m : undefined;
 }

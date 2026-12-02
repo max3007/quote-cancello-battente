@@ -1,10 +1,18 @@
 import "./style.css";
 import { BRANDS, DEFAULT_MODEL, findModel } from "./data/catalog";
-import type { ActuatorModel, RearBracket, WeightClass } from "./data/types";
+import {
+  isRecommended,
+  type ActuatorModel,
+  type Model,
+  type RearBracket,
+  type RecommendedModel,
+  type WeightClass,
+} from "./data/types";
+import { checkRecommended, recommendedFor } from "./core/recommended";
 import { verify, type LeafInfo } from "./core/lookup";
 import { suggest, type Suggestion } from "./core/suggest";
 import { drawingSvg } from "./ui/drawing";
-import { warningText } from "./ui/messages";
+import { recommendedWarningText, warningText } from "./ui/messages";
 
 type Mode = "design" | "check";
 
@@ -78,16 +86,21 @@ function leafInfo(): LeafInfo | undefined {
   return t !== null && w !== null ? { s: t / 2, weight: w } : undefined;
 }
 
-const halfThickness = (model: ActuatorModel) =>
-  (num(state.thickness) ?? model.referenceLeafThickness ?? 40) / 2;
+const halfThickness = (model: Model) =>
+  (num(state.thickness) ??
+    (isRecommended(model) ? undefined : model.referenceLeafThickness) ??
+    40) / 2;
+
+type Selection = { a: number; b: number; alpha: number | null } | null;
 
 function quoteList(
-  model: ActuatorModel,
+  model: Model,
   a: number,
   b: number,
   x: number,
   alpha: number | null,
   rearBracket: RearBracket | null,
+  extraRows = "",
 ): string {
   const bracketRow = rearBracket
     ? `<div><dt>Staffa posteriore <small>Z ${rearBracket.zMin}–${rearBracket.zMax} mm</small></dt><dd>${rearBracket.optional ? "opzionale" : "in dotazione"}</dd></div>`
@@ -95,7 +108,7 @@ function quoteList(
   return `<dl class="quotes">
     <div><dt>a</dt><dd>${a} mm</dd></div>
     <div><dt>b</dt><dd>${b} mm</dd></div>
-    <div><dt>Z <small>staffa posteriore oltre il filo pilastro</small></dt><dd>${b - x} mm</dd></div>${bracketRow}
+    <div><dt>Z <small>staffa posteriore oltre il filo pilastro</small></dt><dd>${b - x} mm</dd></div>${bracketRow}${extraRows}
     <div><dt>C <small>interasse perno posteriore → staffa anteriore</small></dt><dd>${model.fixingDistanceC} mm</dd></div>
     <div><dt>Staffa anteriore <small>dal cardine, indicativo (C − a)</small></dt><dd>${model.fixingDistanceC - a} mm</dd></div>
     <div><dt>Apertura massima</dt><dd>${alpha === null ? "—" : `${alpha}°`}</dd></div>
@@ -177,9 +190,76 @@ function renderDesign(
   return picked;
 }
 
-function renderCheck(
-  model: ActuatorModel,
-): { a: number; b: number; alpha: number | null } | null {
+function renderRecommendedDesign(model: RecommendedModel): Selection {
+  const x = num(state.x);
+  const minAlpha = num(state.minAlpha);
+  if (x === null || minAlpha === null) {
+    results.innerHTML = `<p class="hint">Inserisci x e l'apertura minima per vedere le configurazioni del manuale.</p>`;
+    return null;
+  }
+  const list = recommendedFor(model, x, minAlpha);
+  if (list.length === 0) {
+    const maxAlpha = Math.max(...model.configs.map((c) => c.alpha));
+    const reason =
+      x > model.xMax
+        ? `Il ${model.name} ammette x fino a ${model.xMax} mm, qui x = ${x} mm. Ricava una nicchia nel pilastro o scegli un altro modello.`
+        : minAlpha > maxAlpha
+          ? `Il manuale prevede aperture fino a ${maxAlpha}° per il ${model.name}.`
+          : `Nessuna configurazione del manuale raggiunge ${minAlpha}° con x = ${x} mm: prova un'apertura minore o una nicchia nel pilastro.`;
+    results.innerHTML = `<div class="status bad"><p>${reason}</p></div>`;
+    return null;
+  }
+  const key = (c: { a: number; b: number }) => `${c.a}/${c.b}`;
+  const picked = list.find((c) => key(c) === state.picked) ?? list[0]!;
+  const rows = list
+    .map(
+      (
+        c,
+      ) => `<li><button type="button" data-pick="${key(c)}" aria-pressed="${c === picked}">
+        <span class="ab">a ${c.a}<span class="sep"></span>b ${c.b}</span>
+        <span class="meta">${c.alpha}°, corsa ${c.stroke} mm, x fino a ${c.xMax} mm</span></button></li>`,
+    )
+    .join("");
+  const strokeRow = `<div><dt>Corsa utile <small>da regolare con fine corsa o battute</small></dt><dd>${picked.stroke} mm</dd></div>`;
+  results.innerHTML = `<h2>Configurazioni del manuale</h2>
+    <p class="hint">Il manuale ${model.brand} dà solo queste quote consigliate, non una tabella di angoli. In ordine: angolo più piccolo che basta, poi a e b più vicini.</p>
+    <ol class="picks">${rows}</ol>
+    <h2>Quote da riportare</h2>${quoteList(model, picked.a, picked.b, x, picked.alpha, null, strokeRow)}`;
+  return picked;
+}
+
+function renderRecommendedCheck(model: RecommendedModel): Selection {
+  const a = num(state.a);
+  const b = num(state.b);
+  const x = num(state.x);
+  if (a === null || b === null || x === null) {
+    results.innerHTML = `<p class="hint">Inserisci a, b e x misurati sul posto.</p>`;
+    return null;
+  }
+  const r = checkRecommended(model, a, b, x);
+  const headline = r.matched
+    ? `Configurazione del manuale per ${r.matched.alpha}°`
+    : r.opening === null
+      ? "Corsa insufficiente per aprire a 90°"
+      : r.opening === "90"
+        ? "Apertura di 90° con tutta la corsa utile"
+        : "Apertura di 90° raggiungibile, anche oltre";
+  const explain = `<p class="hint">Regola del manuale: a + b = corsa utile dà 90°, a + b minore della corsa dà più di 90°. Qui a + b = ${r.strokeFor90} mm, corsa utile massima ${model.maxStroke} mm. Il manuale non dà l'angolo esatto per quote diverse da quelle consigliate: limita l'apertura con le battute d'arresto.</p>`;
+  const status =
+    r.opening === null ? "bad" : r.warnings.length ? "warn" : "good";
+  const warns = r.warnings
+    .map((w) => `<li>${recommendedWarningText(w, model, r)}</li>`)
+    .join("");
+  const strokeRow = `<div><dt>Corsa utile per 90° <small>a + b</small></dt><dd>${r.strokeFor90} mm</dd></div>`;
+  // Angle for the drawing only: the manual gives none off its own rows.
+  const alpha = r.matched?.alpha ?? (r.opening === null ? null : 90);
+  results.innerHTML = `<div class="status ${status}">
+      <p class="headline">${headline}</p>${warns ? `<ul>${warns}</ul>` : ""}</div>
+    ${explain}<h2>Quote</h2>${quoteList(model, a, b, x, r.matched?.alpha ?? null, null, strokeRow)}`;
+  return { a, b, alpha };
+}
+
+function renderCheck(model: ActuatorModel): Selection {
   const a = num(state.a);
   const b = num(state.b);
   const x = num(state.x);
@@ -211,8 +291,13 @@ function render(): void {
   document.body.dataset.mode = state.mode;
   const model = findModel(state.model) ?? DEFAULT_MODEL;
   renderModelInfo(model);
-  const sel =
-    state.mode === "design" ? renderDesign(model) : renderCheck(model);
+  const sel = isRecommended(model)
+    ? state.mode === "design"
+      ? renderRecommendedDesign(model)
+      : renderRecommendedCheck(model)
+    : state.mode === "design"
+      ? renderDesign(model)
+      : renderCheck(model);
   const x = num(state.x);
   drawing.innerHTML =
     sel && x !== null
@@ -237,12 +322,12 @@ const option = (value: string, label: string, selected: boolean) => {
 };
 
 /** Brand list, and the selected brand's models grouped by family. */
-function fillModelSelects(model: ActuatorModel): void {
+function fillModelSelects(model: Model): void {
   brandSelect.replaceChildren(
     ...BRANDS.map((b) => option(b.name, b.name, b.name === model.brand)),
   );
   const brand = BRANDS.find((b) => b.name === model.brand);
-  const families = new Map<string, ActuatorModel[]>();
+  const families = new Map<string, Model[]>();
   for (const m of brand?.models ?? [])
     families.set(m.family, [...(families.get(m.family) ?? []), m]);
   modelSelect.replaceChildren(
@@ -258,18 +343,26 @@ function fillModelSelects(model: ActuatorModel): void {
 }
 
 /** Model facts under the selectors and model-specific footer notes. */
-function renderModelInfo(model: ActuatorModel): void {
+function renderModelInfo(model: Model): void {
   const facts = [
     `corsa ${model.maxStroke} mm`,
     `interasse C ${model.fixingDistanceC} mm`,
     model.xMax ? `x massimo ${model.xMax} mm` : "",
   ].filter(Boolean);
-  $("#model-facts").textContent = `${model.name}: ${facts.join(", ")}.`;
+  const labels = isRecommended(model)
+    ? ` Attenzione: ${model.manualLabels}.`
+    : "";
+  $("#model-facts").textContent =
+    `${model.name}: ${facts.join(", ")}.${labels}`;
   $("#source").textContent = `${model.brand} ${model.name}, ${model.source}`;
-  $("#note-thickness").textContent = model.referenceLeafThickness
-    ? `La tabella è calcolata per ante spesse ${model.referenceLeafThickness} mm: verifica sempre che non ci siano collisioni tra cancello e attuatore.`
+  const refThickness = isRecommended(model)
+    ? undefined
+    : model.referenceLeafThickness;
+  $("#note-thickness").textContent = refThickness
+    ? `La tabella è calcolata per ante spesse ${refThickness} mm: verifica sempre che non ci siano collisioni tra cancello e attuatore.`
     : "Verifica sempre che non ci siano collisioni tra cancello e attuatore.";
-  document.body.dataset.thicknessTable = model.thicknessTable ? "yes" : "no";
+  document.body.dataset.thicknessTable =
+    !isRecommended(model) && model.thicknessTable ? "yes" : "no";
 }
 
 function syncForm(): void {
