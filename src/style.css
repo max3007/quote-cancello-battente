@@ -274,6 +274,11 @@ body[data-mode="check"] .field[data-mode="design"] {
   padding-left: 1.1rem;
 }
 
+#results .status + .status,
+#results .status + .quotes {
+  margin-top: 0.5rem;
+}
+
 .status.good {
   background: var(--good-bg);
   border-color: var(--good);

@@ -117,3 +117,41 @@ describe("verify", () => {
     expect(codes(r)).toEqual(["THICKNESS_ABOVE_TABLE"]);
   });
 });
+
+describe("verify with B-series limits", () => {
+  const B25 = findModel("bft-phobos-bt-b25")!;
+  const B40 = findModel("bft-phobos-bt-b40")!;
+
+  it("flags x above the model's maximum", () => {
+    expect(codes(verify({ model: B25, a: 140, b: 260, x: 190 }))).toContain(
+      "X_ABOVE_MAX",
+    );
+    expect(codes(verify({ model: B25, a: 140, b: 140, x: 70 }))).not.toContain(
+      "X_ABOVE_MAX",
+    );
+  });
+
+  it("uses the supplied bracket when it reaches Z", () => {
+    const r = verify({ model: B25, a: 140, b: 140, x: 40 });
+    expect(r.rearBracket).toMatchObject({ zMax: 122, optional: false });
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("asks for an optional bracket beyond 122 mm", () => {
+    const r = verify({ model: B25, a: 140, b: 140, x: 10 });
+    expect(r.rearBracket).toMatchObject({ zMax: 155, optional: true });
+    expect(codes(r)).toEqual(["OPTIONAL_BRACKET"]);
+  });
+
+  it("flags Z that no bracket reaches", () => {
+    const r = verify({ model: B40, a: 100, b: 240, x: 0 });
+    expect(r.rearBracket).toBeNull();
+    expect(codes(r)).toEqual(["Z_ABOVE_BRACKETS"]);
+  });
+
+  it("does not check brackets on models that list none", () => {
+    const r = verify({ model: A25, a: 100, b: 190, x: 0 });
+    expect(r.rearBracket).toBeNull();
+    expect(r.warnings).toEqual([]);
+  });
+});

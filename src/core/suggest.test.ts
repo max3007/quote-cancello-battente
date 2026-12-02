@@ -61,3 +61,36 @@ describe("suggest", () => {
     }
   });
 });
+
+describe("suggest with B-series limits", () => {
+  const B25 = findModel("bft-phobos-bt-b25")!;
+  const B40 = findModel("bft-phobos-bt-b40")!;
+
+  it("returns nothing when x exceeds the model's maximum", () => {
+    expect(suggest({ model: B25, x: 181, minAlpha: 85 })).toEqual([]);
+    expect(
+      suggest({ model: B25, x: 130, minAlpha: 85 }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("leaves out Z that no rear bracket reaches", () => {
+    const list = suggest({ model: B40, x: 0, minAlpha: 90 });
+    expect(list.length).toBeGreaterThan(0);
+    for (const s of list) expect(s.z).toBeLessThanOrEqual(225);
+  });
+
+  it("prefers the supplied bracket over optional ones", () => {
+    const list = suggest({ model: B25, x: 30, minAlpha: 90 });
+    const firstOptional = list.findIndex((s) => s.rearBracket?.optional);
+    const lastStandard = list.findLastIndex((s) => !s.rearBracket?.optional);
+    expect(firstOptional).toBeGreaterThan(lastStandard);
+  });
+
+  it("agrees with verify's bracket on every suggestion", () => {
+    for (const s of suggest({ model: B40, x: 50, minAlpha: 95 })) {
+      const r = verify({ model: B40, a: s.a, b: s.b, x: 50 });
+      expect(r.rearBracket).toEqual(s.rearBracket);
+      expect(r.alpha).toBe(s.alpha);
+    }
+  });
+});

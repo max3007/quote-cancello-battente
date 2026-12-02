@@ -1,5 +1,5 @@
-import { isOptimal, type ActuatorModel } from "../data/types";
-import { thicknessRange, type LeafInfo } from "./lookup";
+import { isOptimal, type ActuatorModel, type RearBracket } from "../data/types";
+import { rearBracketFor, thicknessRange, type LeafInfo } from "./lookup";
 
 export interface SuggestInput {
   model: ActuatorModel;
@@ -18,13 +18,17 @@ export interface Suggestion {
   optimal: boolean;
   /** Whether b is inside the table 1 range; null when no leaf data or leaf off the table. */
   inThicknessRange: boolean | null;
+  /** Rear bracket covering Z; null when the model lists no brackets. */
+  rearBracket: RearBracket | null;
 }
 
 /**
  * Table cells reaching at least `minAlpha` with Z = b - x above the model's
  * minimum, best
- * first: optimal cells, then a and b closest to each other (steadier speed and
- * force, section 6.1), then the smallest angle that still reaches the target.
+ * first: optimal cells, then cells the supplied rear bracket can reach, then
+ * a and b closest to each other (steadier speed and force), then the smallest
+ * angle that still reaches the target. Nothing fits when x exceeds the
+ * model's maximum or no rear bracket covers Z.
  */
 export function suggest({
   model,
@@ -32,12 +36,15 @@ export function suggest({
   minAlpha,
   leaf,
 }: SuggestInput): Suggestion[] {
+  if (model.xMax !== undefined && x > model.xMax) return [];
   const range = leaf ? thicknessRange(model, leaf) : null;
   const out: Suggestion[] = [];
 
   model.bValues.forEach((b, row) => {
     const z = b - x;
     if (z <= model.zMinExclusive) return;
+    const rearBracket = rearBracketFor(model, z);
+    if (rearBracket === null) return;
     model.aValues.forEach((a, col) => {
       const alpha = model.alpha[row]?.[col];
       if (alpha == null || alpha < minAlpha) return;
@@ -48,6 +55,7 @@ export function suggest({
         z,
         optimal: isOptimal(model, a, b),
         inThicknessRange: range ? b >= range.min && b <= range.max : null,
+        rearBracket: rearBracket ?? null,
       });
     });
   });
@@ -55,6 +63,8 @@ export function suggest({
   return out.sort(
     (p, q) =>
       Number(q.optimal) - Number(p.optimal) ||
+      Number(p.rearBracket?.optional ?? false) -
+        Number(q.rearBracket?.optional ?? false) ||
       Math.abs(p.a - p.b) - Math.abs(q.a - q.b) ||
       p.alpha - q.alpha ||
       p.b - q.b,

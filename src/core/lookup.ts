@@ -4,6 +4,7 @@ import {
   type ActuatorModel,
   type BRange,
   type GridCell,
+  type RearBracket,
   type WeightClass,
 } from "../data/types";
 
@@ -12,7 +13,10 @@ export type WarningCode =
   | "B_ABOVE_TABLE"
   | "OUT_OF_TABLE"
   | "B_OUTSIDE_THICKNESS_RANGE"
-  | "THICKNESS_ABOVE_TABLE";
+  | "THICKNESS_ABOVE_TABLE"
+  | "X_ABOVE_MAX"
+  | "Z_ABOVE_BRACKETS"
+  | "OPTIONAL_BRACKET";
 
 export interface Warning {
   code: WarningCode;
@@ -43,6 +47,8 @@ export interface VerifyResult {
   z: number;
   /** Allowed b range from table 1, when leaf data was given and is in the table. */
   thicknessRange: BRange | null;
+  /** Rear bracket that covers Z; null when none does or the model lists none. */
+  rearBracket: RearBracket | null;
   warnings: Warning[];
 }
 
@@ -94,12 +100,31 @@ export function thicknessRange(
   return row ? row.bRange[leaf.weight] : null;
 }
 
+/**
+ * Rear bracket for a given Z, preferring the one supplied with the actuator.
+ * Undefined when the model lists no brackets, null when none covers Z.
+ */
+export function rearBracketFor(
+  model: ActuatorModel,
+  z: number,
+): RearBracket | null | undefined {
+  if (!model.rearBrackets) return undefined;
+  const fits = model.rearBrackets.filter((br) => z >= br.zMin && z <= br.zMax);
+  return fits.find((br) => !br.optional) ?? fits[0] ?? null;
+}
+
 export function verify({ model, a, b, x, leaf }: VerifyInput): VerifyResult {
   const { alpha, cells } = tableAlpha(model, a, b);
   const z = b - x;
   const warnings: Warning[] = [];
 
+  if (model.xMax !== undefined && x > model.xMax)
+    warnings.push({ code: "X_ABOVE_MAX" });
   if (z <= model.zMinExclusive) warnings.push({ code: "Z_TOO_SMALL" });
+  const rearBracket = rearBracketFor(model, z);
+  if (z > model.zMinExclusive && rearBracket === null)
+    warnings.push({ code: "Z_ABOVE_BRACKETS" });
+  else if (rearBracket?.optional) warnings.push({ code: "OPTIONAL_BRACKET" });
 
   const maxB = model.bValues[model.bValues.length - 1]!;
   if (b > maxB) warnings.push({ code: "B_ABOVE_TABLE" });
@@ -119,6 +144,7 @@ export function verify({ model, a, b, x, leaf }: VerifyInput): VerifyResult {
     optimal: onGrid && isOptimal(model, a, b),
     z,
     thicknessRange: range,
+    rearBracket: rearBracket ?? null,
     warnings,
   };
 }

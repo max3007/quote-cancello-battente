@@ -18,5 +18,13 @@ export function warningText(
       return `Con questo spessore e peso dell'anta la tabella 1 indica b tra ${r.thicknessRange?.min} e ${r.thicknessRange?.max} mm.`;
     case "THICKNESS_ABOVE_TABLE":
       return "Anta più spessa di 100 mm: la tabella 1 non copre questo caso.";
+    case "X_ABOVE_MAX":
+      return `x supera i ${model.xMax} mm ammessi per il ${model.name}. Avvicina l'anta al filo pilastro o ricava una nicchia.`;
+    case "Z_ABOVE_BRACKETS": {
+      const max = Math.max(...(model.rearBrackets ?? []).map((br) => br.zMax));
+      return `Z = ${r.z} mm: nessuna staffa posteriore arriva oltre ${max} mm. Riduci b o aumenta x.`;
+    }
+    case "OPTIONAL_BRACKET":
+      return `Z = ${r.z} mm supera la staffa in dotazione: serve la ${r.rearBracket?.name} (Z ${r.rearBracket?.zMin}–${r.rearBracket?.zMax} mm), da acquistare a parte.`;
   }
 }

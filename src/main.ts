@@ -1,6 +1,6 @@
 import "./style.css";
 import { BRANDS, DEFAULT_MODEL, findModel } from "./data/catalog";
-import type { ActuatorModel, WeightClass } from "./data/types";
+import type { ActuatorModel, RearBracket, WeightClass } from "./data/types";
 import { verify, type LeafInfo } from "./core/lookup";
 import { suggest, type Suggestion } from "./core/suggest";
 import { drawingSvg } from "./ui/drawing";
@@ -87,15 +87,28 @@ function quoteList(
   b: number,
   x: number,
   alpha: number | null,
+  rearBracket: RearBracket | null,
 ): string {
+  const bracketRow = rearBracket
+    ? `<div><dt>Staffa posteriore <small>Z ${rearBracket.zMin}–${rearBracket.zMax} mm</small></dt><dd>${rearBracket.optional ? "opzionale" : "in dotazione"}</dd></div>`
+    : "";
   return `<dl class="quotes">
     <div><dt>a</dt><dd>${a} mm</dd></div>
     <div><dt>b</dt><dd>${b} mm</dd></div>
-    <div><dt>Z <small>staffa posteriore oltre il filo pilastro</small></dt><dd>${b - x} mm</dd></div>
+    <div><dt>Z <small>staffa posteriore oltre il filo pilastro</small></dt><dd>${b - x} mm</dd></div>${bracketRow}
     <div><dt>C <small>interasse perno posteriore → staffa anteriore</small></dt><dd>${model.fixingDistanceC} mm</dd></div>
     <div><dt>Staffa anteriore <small>dal cardine, indicativo (C − a)</small></dt><dd>${model.fixingDistanceC - a} mm</dd></div>
     <div><dt>Apertura massima</dt><dd>${alpha === null ? "—" : `${alpha}°`}</dd></div>
   </dl>`;
+}
+
+function orderHint(model: ActuatorModel): string {
+  const order = [
+    model.optimal.length ? "le ottimali del manuale" : "",
+    model.rearBrackets ? "quelle con la staffa posteriore in dotazione" : "",
+    "quelle con a e b più vicini (velocità e spinta più costanti)",
+  ].filter(Boolean);
+  return `In ordine: ${order.join(", poi ")}.`;
 }
 
 function renderDesign(
@@ -105,6 +118,11 @@ function renderDesign(
   const minAlpha = num(state.minAlpha);
   if (x === null || minAlpha === null) {
     results.innerHTML = `<p class="hint">Inserisci x e l'apertura minima per vedere le combinazioni di a e b.</p>`;
+    return null;
+  }
+  if (model.xMax !== undefined && x > model.xMax) {
+    results.innerHTML = `<div class="status bad"><p>Il ${model.name} ammette x fino a ${model.xMax} mm, qui x = ${x} mm.</p>
+      <p>Avvicina l'anta al filo pilastro, ricava una nicchia nel pilastro o scegli un altro modello.</p></div>`;
     return null;
   }
   const leaf = leafInfo();
@@ -126,6 +144,9 @@ function renderDesign(
         s.inThicknessRange === false
           ? `<span class="tag warn">fuori tab. 1</span>`
           : "",
+        s.rearBracket?.optional
+          ? `<span class="tag warn">staffa opzionale</span>`
+          : "",
       ].join("");
       return `<li><button type="button" data-pick="${key(s)}" aria-pressed="${s === picked}">
         <span class="ab">a ${s.a}<span class="sep"></span>b ${s.b}</span>
@@ -136,15 +157,17 @@ function renderDesign(
     list.length > SHOWN
       ? `<button type="button" class="link" data-toggle-all>${state.showAll ? "Mostra solo le migliori" : `Mostra tutte (${list.length})`}</button>`
       : "";
-  const leafNote =
-    leaf && picked.inThicknessRange === false
-      ? `<p class="status warn">${warningText("B_OUTSIDE_THICKNESS_RANGE", model, verify({ model, a: picked.a, b: picked.b, x, leaf }))}</p>`
-      : "";
+  const check = verify({ model, a: picked.a, b: picked.b, x, leaf });
+  const pickedNotes = check.warnings
+    .map(
+      (w) => `<p class="status warn">${warningText(w.code, model, check)}</p>`,
+    )
+    .join("");
 
   results.innerHTML = `<h2>Combinazioni possibili</h2>
-    <p class="hint">Le prime sono le ottimali del manuale; poi a e b più vicini tra loro, per velocità e spinta costanti.</p>
+    <p class="hint">${orderHint(model)}</p>
     <ol class="picks">${rows}</ol>${more}
-    <h2>Quote da riportare</h2>${leafNote}${quoteList(model, picked.a, picked.b, x, picked.alpha)}`;
+    <h2>Quote da riportare</h2>${pickedNotes}${quoteList(model, picked.a, picked.b, x, picked.alpha, picked.rearBracket)}`;
   return picked;
 }
 
@@ -173,7 +196,7 @@ function renderCheck(
     .join("");
   results.innerHTML = `<div class="status ${ok ? "good" : r.alpha === null ? "bad" : "warn"}">
       <p class="headline">${headline}</p>${warns ? `<ul>${warns}</ul>` : ""}</div>
-    ${offGrid}<h2>Quote</h2>${quoteList(model, a, b, x, r.alpha)}`;
+    ${offGrid}<h2>Quote</h2>${quoteList(model, a, b, x, r.alpha, r.rearBracket)}`;
   return { a, b, alpha: r.alpha };
 }
 
