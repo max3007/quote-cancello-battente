@@ -70,6 +70,8 @@ export interface ActuatorModel {
   alpha: readonly (readonly (number | null)[])[];
   /** Cells highlighted in the manual as optimal. */
   optimal: readonly GridCell[];
+  /** Cells the manual allows only with a specific bracket. */
+  bracketOnlyCells?: { bracket: string; cells: readonly GridCell[] };
   /** Allowed b range by half leaf thickness S and leaf weight, when given. */
   thicknessTable?: readonly ThicknessRow[];
 }
@@ -106,5 +108,16 @@ export function optimalRanges(
 ): GridCell[] {
   return Object.entries(ranges).flatMap(([b, [from, to]]) =>
     range10(from, to).map((a) => ({ a, b: Number(b) })),
+  );
+}
+
+/** True when the manual allows this cell only with a specific bracket. */
+export function needsSpecialBracket(
+  model: ActuatorModel,
+  a: number,
+  b: number,
+): boolean {
+  return (
+    model.bracketOnlyCells?.cells.some((c) => c.a === a && c.b === b) ?? false
   );
 }

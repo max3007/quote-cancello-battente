@@ -24,6 +24,8 @@ export function warningText(
       const max = Math.max(...(model.rearBrackets ?? []).map((br) => br.zMax));
       return `Z = ${r.z} mm: nessuna staffa posteriore arriva oltre ${max} mm. Riduci b o aumenta x.`;
     }
+    case "SPECIAL_BRACKET":
+      return `Il manuale ammette questa combinazione solo con la ${model.bracketOnlyCells?.bracket}.`;
     case "OPTIONAL_BRACKET":
       return `Z = ${r.z} mm supera la staffa in dotazione: serve la ${r.rearBracket?.name} (Z ${r.rearBracket?.zMin}–${r.rearBracket?.zMax} mm), da acquistare a parte.`;
   }

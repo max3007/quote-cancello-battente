@@ -1,6 +1,7 @@
 import {
   cellAlpha,
   isOptimal,
+  needsSpecialBracket,
   type ActuatorModel,
   type BRange,
   type GridCell,
@@ -16,7 +17,8 @@ export type WarningCode =
   | "THICKNESS_ABOVE_TABLE"
   | "X_ABOVE_MAX"
   | "Z_ABOVE_BRACKETS"
-  | "OPTIONAL_BRACKET";
+  | "OPTIONAL_BRACKET"
+  | "SPECIAL_BRACKET";
 
 export interface Warning {
   code: WarningCode;
@@ -136,6 +138,8 @@ export function verify({ model, a, b, x, leaf }: VerifyInput): VerifyResult {
   else if (range && (b < range.min || b > range.max))
     warnings.push({ code: "B_OUTSIDE_THICKNESS_RANGE" });
 
+  if (alpha !== null && cells.some((c) => needsSpecialBracket(model, c.a, c.b)))
+    warnings.push({ code: "SPECIAL_BRACKET" });
   const onGrid = cells.length === 1;
   return {
     alpha,

@@ -155,3 +155,23 @@ describe("verify with B-series limits", () => {
     expect(r.warnings).toEqual([]);
   });
 });
+
+describe("verify with bracket-only cells", () => {
+  const LUX_G = findModel("bft-lux-g")!;
+
+  it("flags a shaded cell", () => {
+    expect(codes(verify({ model: LUX_G, a: 235, b: 95, x: 0 }))).toEqual([
+      "SPECIAL_BRACKET",
+    ]);
+  });
+
+  it("flags an off-grid value next to a shaded cell", () => {
+    expect(codes(verify({ model: LUX_G, a: 220, b: 95, x: 0 }))).toContain(
+      "SPECIAL_BRACKET",
+    );
+  });
+
+  it("accepts a plain cell", () => {
+    expect(verify({ model: LUX_G, a: 215, b: 95, x: 0 }).warnings).toEqual([]);
+  });
+});

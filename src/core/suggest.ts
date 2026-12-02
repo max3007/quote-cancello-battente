@@ -1,4 +1,9 @@
-import { isOptimal, type ActuatorModel, type RearBracket } from "../data/types";
+import {
+  isOptimal,
+  needsSpecialBracket,
+  type ActuatorModel,
+  type RearBracket,
+} from "../data/types";
 import { rearBracketFor, thicknessRange, type LeafInfo } from "./lookup";
 
 export interface SuggestInput {
@@ -20,12 +25,15 @@ export interface Suggestion {
   inThicknessRange: boolean | null;
   /** Rear bracket covering Z; null when the model lists no brackets. */
   rearBracket: RearBracket | null;
+  /** True when the manual allows this cell only with a specific bracket. */
+  specialBracket: boolean;
 }
 
 /**
  * Table cells reaching at least `minAlpha` with Z = b - x above the model's
  * minimum, best
- * first: optimal cells, then cells the supplied rear bracket can reach, then
+ * first: optimal cells, then cells the supplied rear bracket can reach and
+ * that need no special bracket, then
  * a and b closest to each other (steadier speed and force), then the smallest
  * angle that still reaches the target. Nothing fits when x exceeds the
  * model's maximum or no rear bracket covers Z.
@@ -56,6 +64,7 @@ export function suggest({
         optimal: isOptimal(model, a, b),
         inThicknessRange: range ? b >= range.min && b <= range.max : null,
         rearBracket: rearBracket ?? null,
+        specialBracket: needsSpecialBracket(model, a, b),
       });
     });
   });
@@ -65,6 +74,7 @@ export function suggest({
       Number(q.optimal) - Number(p.optimal) ||
       Number(p.rearBracket?.optional ?? false) -
         Number(q.rearBracket?.optional ?? false) ||
+      Number(p.specialBracket) - Number(q.specialBracket) ||
       Math.abs(p.a - p.b) - Math.abs(q.a - q.b) ||
       p.alpha - q.alpha ||
       p.b - q.b,

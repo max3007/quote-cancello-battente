@@ -106,6 +106,9 @@ function orderHint(model: ActuatorModel): string {
   const order = [
     model.optimal.length ? "le ottimali del manuale" : "",
     model.rearBrackets ? "quelle con la staffa posteriore in dotazione" : "",
+    model.bracketOnlyCells
+      ? `quelle che non richiedono la ${model.bracketOnlyCells.bracket}`
+      : "",
     "quelle con a e b più vicini (velocità e spinta più costanti)",
   ].filter(Boolean);
   return `In ordine: ${order.join(", poi ")}.`;
@@ -146,6 +149,9 @@ function renderDesign(
           : "",
         s.rearBracket?.optional
           ? `<span class="tag warn">staffa opzionale</span>`
+          : "",
+        s.specialBracket
+          ? `<span class="tag warn">${model.bracketOnlyCells?.bracket}</span>`
           : "",
       ].join("");
       return `<li><button type="button" data-pick="${key(s)}" aria-pressed="${s === picked}">

@@ -94,3 +94,42 @@ describe("suggest with B-series limits", () => {
     }
   });
 });
+
+describe("suggest on irregular grids", () => {
+  it("offers the Lux cells with the printed a and b", () => {
+    const lux = findModel("bft-lux")!;
+    const list = suggest({ model: lux, x: 0, minAlpha: 110 });
+    expect(list.map((s) => `${s.a}/${s.b}`)).toContain("135/90");
+    for (const s of list) {
+      expect(lux.aValues).toContain(s.a);
+      expect(s.z).toBeGreaterThan(45);
+    }
+  });
+
+  it("marks Lux G cells that need the 110 mm bracket", () => {
+    const list = suggest({
+      model: findModel("bft-lux-g")!,
+      x: 0,
+      minAlpha: 100,
+    });
+    expect(list.find((s) => s.a === 235 && s.b === 95)?.specialBracket).toBe(
+      true,
+    );
+    expect(list.find((s) => s.a === 215 && s.b === 95)?.specialBracket).toBe(
+      false,
+    );
+  });
+});
+
+describe("suggest ranking with bracket-only cells", () => {
+  it("lists Lux G cells that need the 110 mm bracket last", () => {
+    const list = suggest({
+      model: findModel("bft-lux-g")!,
+      x: 0,
+      minAlpha: 95,
+    });
+    const firstSpecial = list.findIndex((s) => s.specialBracket);
+    const lastPlain = list.findLastIndex((s) => !s.specialBracket);
+    expect(firstSpecial).toBeGreaterThan(lastPlain);
+  });
+});
