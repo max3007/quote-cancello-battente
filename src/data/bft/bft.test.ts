@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { findModel } from "../catalog";
-import { cellAlpha, isOptimal, type ActuatorModel } from "../types";
+import {
+  cellAlpha,
+  isOptimal,
+  needsSpecialBracket,
+  type ActuatorModel,
+} from "../types";
 
 const model = (id: string): ActuatorModel => {
   const m = findModel(id);
@@ -43,6 +48,22 @@ describe("BFT values from the manuals", () => {
     ["bft-kustos-ultra-bt-b25", 110, 180, 92],
     ["bft-kustos-ultra-bt-b40", 160, 100, 124],
     ["bft-kustos-ultra-bt-b40", 120, 210, 97],
+    ["bft-lux", 135, 90, 116],
+    ["bft-lux", 120, 110, 123],
+    ["bft-lux", 80, 185, 96],
+    ["bft-lux", 175, 100, 91],
+    ["bft-lux-g", 195, 95, 128],
+    ["bft-lux-g", 295, 115, 90],
+    ["bft-lux-g", 155, 195, 107],
+    ["bft-lux-g", 95, 295, 94],
+    ["bft-oro", 120, 80, 112],
+    ["bft-oro", 160, 90, 88],
+    ["bft-oro", 90, 130, 106],
+    ["bft-oro", 100, 160, 80],
+    ["bft-p7-p45", 195, 120, 117],
+    ["bft-p7-p45", 165, 165, 123],
+    ["bft-p7-p45", 150, 195, 118],
+    ["bft-p7-p45", 120, 270, 88],
   ] as const)("%s a=%i b=%i gives %i°", (id, a, b, alpha) => {
     expect(cellAlpha(model(id), a, b)).toBe(alpha);
   });
@@ -84,6 +105,25 @@ describe("BFT values from the manuals", () => {
     ["bft-kustos-ultra-bt-b40", 140, 190, true],
   ] as const)("%s a=%i b=%i bold: %s", (id, a, b, bold) => {
     expect(isOptimal(model(id), a, b)).toBe(bold);
+  });
+
+  it("marks the 90° a = b cell as optimal on the hydraulic models", () => {
+    for (const id of ["bft-lux", "bft-lux-g", "bft-oro", "bft-p7-p45"])
+      expect(optimalAlphas(model(id))).toEqual([90]);
+  });
+
+  it.each([
+    // [a, b, shaded in Lux G fig. 4]
+    [215, 95, false],
+    [235, 95, true],
+    [195, 175, true],
+    [175, 175, false],
+    [155, 195, false],
+    [95, 255, false],
+    [115, 255, true],
+    [95, 295, true],
+  ] as const)("Lux G a=%i b=%i needs the 110 mm bracket: %s", (a, b, need) => {
+    expect(needsSpecialBracket(model("bft-lux-g"), a, b)).toBe(need);
   });
 
   it("has no optimal cells for Phobos BT B (zone only, no bold)", () => {

@@ -14,6 +14,9 @@ import {
   PHOBOS_BT_B40,
   PHOBOS_VELOCE_BT_B35,
 } from "./bft/phobos-bt-b";
+import { LUX, LUX_G } from "./bft/lux";
+import { ORO } from "./bft/oro";
+import { P7_P45 } from "./bft/p-series";
 import type { ActuatorModel } from "./types";
 
 export interface Brand {
@@ -38,6 +41,10 @@ export const BRANDS: readonly Brand[] = [
       KUSTOS_ULTRA_BT_A40,
       KUSTOS_ULTRA_BT_B25,
       KUSTOS_ULTRA_BT_B40,
+      LUX,
+      LUX_G,
+      ORO,
+      P7_P45,
     ],
   },
 ];

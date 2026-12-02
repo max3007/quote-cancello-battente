@@ -19,10 +19,15 @@ describe.each(ALL_MODELS)("$name table data", (model: ActuatorModel) => {
       expect(row).toHaveLength(model.aValues.length);
   });
 
-  it("has grid headers in 10 mm steps", () => {
+  it("has strictly increasing grid headers", () => {
     for (const values of [model.aValues, model.bValues]) {
-      values.slice(1).forEach((v, i) => expect(v - values[i]!).toBe(10));
+      values.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(values[i]!));
     }
+  });
+
+  it("has every special-bracket cell inside the table", () => {
+    for (const { a, b } of model.bracketOnlyCells?.cells ?? [])
+      expect(cellAlpha(model, a, b), `a=${a} b=${b}`).not.toBeNull();
   });
 
   it("has no empty first or last row and column", () => {

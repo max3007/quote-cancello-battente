@@ -21,6 +21,9 @@ tables. Pick brand and model, then:
 | BFT   | Phobos AC B       | B25, B50             | D814419 0ADA0_03 |
 | BFT   | Kustos Ultra BT A | A25, A40             | D812871 00100_02 |
 | BFT   | Kustos Ultra BT B | B25, B40             | D814356 0AQ95_00 |
+| BFT   | Lux (hydraulic)   | Lux, B, 2B, L, G, GV | D811035_10       |
+| BFT   | Oro (hydraulic)   | Oro, Oro E           | D811247_05       |
+| BFT   | P (hydraulic)     | P7, P4.5             | D811223_06       |
 
 Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
 manual, its figures and any choice made where the manual is ambiguous. To add
