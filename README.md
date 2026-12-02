@@ -13,17 +13,26 @@ tables. Pick brand and model, then:
 
 ## Models
 
-| Brand | Family            | Models               | Source           |
-| ----- | ----------------- | -------------------- | ---------------- |
-| BFT   | Phobos BT A       | A25, A40             | D812105 00100_02 |
-| BFT   | Phobos BT B       | B25, B40, Veloce B35 | D814417 0ADA0_02 |
-| BFT   | Phobos AC A       | A25, A50             | D812106 00100_06 |
-| BFT   | Phobos AC B       | B25, B50             | D814419 0ADA0_03 |
-| BFT   | Kustos Ultra BT A | A25, A40             | D812871 00100_02 |
-| BFT   | Kustos Ultra BT B | B25, B40             | D814356 0AQ95_00 |
-| BFT   | Lux (hydraulic)   | Lux, B, 2B, L, G, GV | D811035_10       |
-| BFT   | Oro (hydraulic)   | Oro, Oro E           | D811247_05       |
-| BFT   | P (hydraulic)     | P7, P4.5             | D811223_06       |
+| Brand | Family              | Models                                  | Source                |
+| ----- | ------------------- | --------------------------------------- | --------------------- |
+| BFT   | Phobos BT A         | A25, A40                                | D812105 00100_02      |
+| BFT   | Phobos BT B         | B25, B40, Veloce B35                    | D814417 0ADA0_02      |
+| BFT   | Phobos AC A         | A25, A50                                | D812106 00100_06      |
+| BFT   | Phobos AC B         | B25, B50                                | D814419 0ADA0_03      |
+| BFT   | Kustos Ultra BT A   | A25, A40                                | D812871 00100_02      |
+| BFT   | Kustos Ultra BT B   | B25, B40                                | D814356 0AQ95_00      |
+| BFT   | Lux (hydraulic)     | Lux, B, 2B, L, G, GV                    | D811035_10            |
+| BFT   | Oro (hydraulic)     | Oro, Oro E                              | D811247_05            |
+| BFT   | P (hydraulic)       | P7, P4.5                                | D811223_06            |
+| FAAC  | 415 (electromech.)  | 415, 415 L (all versions)               | 415 manual, par. 4.3  |
+| FAAC  | S418 (electromech.) | with stops, opening stop only, no stops | S418 manual, par. 3.3 |
+| FAAC  | 400 (hydraulic)     | standard, long                          | 400 manual, par. 3.2  |
+
+BFT manuals give an a × b → angle table. FAAC manuals give only a few
+recommended installations plus the rules a + b = C (useful stroke) for 90°
+and a + b < C beyond 90°, so for FAAC the app lists those installations and
+checks measured values against the rules without giving an angle. FAAC
+letters differ: FAAC A, B, D are b, a, x here.
 
 Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
 manual, its figures and any choice made where the manual is ambiguous. To add
