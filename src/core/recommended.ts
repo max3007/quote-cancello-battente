@@ -3,15 +3,17 @@ import type { RecommendedConfig, RecommendedModel } from "../data/types";
 export type RecommendedWarning =
   "X_ABOVE_MAX" | "Z_TOO_SMALL" | "AB_DIFFERENCE" | "STROKE_TOO_SHORT";
 
-/** What a + b says about the opening, by the manual's rule a + b = C at 90°. */
-export type Opening = "90" | "over90";
+/**
+ * What a + b says about the opening, by the manual's rule a + b = C at 90°:
+ * "short" when the stroke cannot reach 90°, "unknown" without that rule.
+ */
+export type Opening = "90" | "over90" | "short" | "unknown";
 
 export interface RecommendedCheck {
   z: number;
   /** a + b: the stroke needed for a 90° opening. */
   strokeFor90: number;
-  /** Null when the stroke cannot reach 90°. */
-  opening: Opening | null;
+  opening: Opening;
   /** Manual configuration matching a and b exactly, if any. */
   matched: RecommendedConfig | null;
   warnings: RecommendedWarning[];
@@ -46,14 +48,20 @@ export function checkRecommended(
   const warnings: RecommendedWarning[] = [];
   if (x > model.xMax) warnings.push("X_ABOVE_MAX");
   if (z < model.zMin) warnings.push("Z_TOO_SMALL");
-  if (!matched && Math.abs(a - b) > model.maxAbDifference)
+  if (
+    !matched &&
+    model.maxAbDifference !== undefined &&
+    Math.abs(a - b) > model.maxAbDifference
+  )
     warnings.push("AB_DIFFERENCE");
-  const opening: Opening | null =
-    strokeFor90 > model.maxStroke
-      ? null
-      : strokeFor90 === model.maxStroke
-        ? "90"
-        : "over90";
-  if (opening === null) warnings.push("STROKE_TOO_SHORT");
+  let opening: Opening = "unknown";
+  if (model.strokeRule && model.maxStroke !== undefined)
+    opening =
+      strokeFor90 > model.maxStroke
+        ? "short"
+        : strokeFor90 === model.maxStroke
+          ? "90"
+          : "over90";
+  if (opening === "short") warnings.push("STROKE_TOO_SHORT");
   return { z, strokeFor90, opening, matched, warnings };
 }

@@ -226,10 +226,13 @@ function renderRecommendedDesign(model: RecommendedModel): Selection {
         c,
       ) => `<li><button type="button" data-pick="${key(c)}" aria-pressed="${c === picked}">
         <span class="ab">a ${c.a}<span class="sep"></span>b ${c.b}</span>
-        <span class="meta">${c.alpha}°, corsa ${c.stroke} mm, x fino a ${c.xMax} mm</span></button></li>`,
+        <span class="meta">${c.alpha}°, ${c.stroke === undefined ? "" : `corsa ${c.stroke} mm, `}x fino a ${c.xMax} mm</span></button></li>`,
     )
     .join("");
-  const strokeRow = `<div><dt>Corsa utile <small>da regolare con fine corsa o battute</small></dt><dd>${picked.stroke} mm</dd></div>`;
+  const strokeRow =
+    picked.stroke === undefined
+      ? ""
+      : `<div><dt>Corsa utile <small>da regolare con fine corsa o battute</small></dt><dd>${picked.stroke} mm</dd></div>`;
   results.innerHTML = `<h2>Configurazioni del manuale</h2>
     <p class="hint">Il manuale ${model.brand} dà solo queste quote consigliate, non una tabella di angoli. In ordine: angolo più piccolo che basta, poi a e b più vicini.</p>
     <ol class="picks">${rows}</ol>
@@ -248,20 +251,34 @@ function renderRecommendedCheck(model: RecommendedModel): Selection {
   const r = checkRecommended(model, a, b, x);
   const headline = r.matched
     ? `Configurazione del manuale per ${r.matched.alpha}°`
-    : r.opening === null
+    : r.opening === "short"
       ? "Corsa insufficiente per aprire a 90°"
       : r.opening === "90"
         ? "Apertura di 90° con tutta la corsa utile"
-        : "Apertura di 90° raggiungibile, anche oltre";
-  const explain = `<p class="hint">Regola del manuale: a + b = corsa utile dà 90°, a + b minore della corsa dà più di 90°. Qui a + b = ${r.strokeFor90} mm, corsa utile massima ${model.maxStroke} mm. Il manuale non dà l'angolo esatto per quote diverse da quelle consigliate: limita l'apertura con le battute d'arresto.</p>`;
+        : r.opening === "over90"
+          ? "Apertura di 90° raggiungibile, anche oltre"
+          : r.warnings.length
+            ? "Quote fuori dai limiti del manuale"
+            : "Quote nei limiti del manuale, angolo non indicato";
+  const explain = model.strokeRule
+    ? `<p class="hint">Regola del manuale: a + b = corsa utile dà 90°, a + b minore della corsa dà più di 90°. Qui a + b = ${r.strokeFor90} mm, corsa utile massima ${model.maxStroke} mm. Il manuale non dà l'angolo esatto per quote diverse da quelle consigliate: limita l'apertura con le battute d'arresto.</p>`
+    : `<p class="hint">${model.angleHint ?? "Il manuale non dà l'angolo per quote diverse da quelle consigliate."}</p>`;
   const status =
-    r.opening === null ? "bad" : r.warnings.length ? "warn" : "good";
+    r.opening === "short"
+      ? "bad"
+      : r.warnings.length || (r.opening === "unknown" && !r.matched)
+        ? "warn"
+        : "good";
   const warns = r.warnings
     .map((w) => `<li>${recommendedWarningText(w, model, r)}</li>`)
     .join("");
-  const strokeRow = `<div><dt>Corsa utile per 90° <small>a + b</small></dt><dd>${r.strokeFor90} mm</dd></div>`;
+  const strokeRow = model.strokeRule
+    ? `<div><dt>Corsa utile per 90° <small>a + b</small></dt><dd>${r.strokeFor90} mm</dd></div>`
+    : "";
   // Angle for the drawing only: the manual gives none off its own rows.
-  const alpha = r.matched?.alpha ?? (r.opening === null ? null : 90);
+  const alpha =
+    r.matched?.alpha ??
+    (r.opening === "90" || r.opening === "over90" ? 90 : null);
   results.innerHTML = `<div class="status ${status}">
       <p class="headline">${headline}</p>${warns ? `<ul>${warns}</ul>` : ""}</div>
     ${explain}<h2>Quote</h2>${quoteList(model, a, b, x, r.matched?.alpha ?? null, null, strokeRow)}`;
@@ -421,13 +438,11 @@ function fillModelSelects(model: Model): void {
 /** Model facts under the selectors and model-specific footer notes. */
 function renderModelInfo(model: Model): void {
   const facts = [
-    `corsa ${model.maxStroke} mm`,
+    model.maxStroke === undefined ? "" : `corsa ${model.maxStroke} mm`,
     `interasse C ${model.fixingDistanceC} mm`,
     model.xMax ? `x massimo ${model.xMax} mm` : "",
   ].filter(Boolean);
-  const labels = isTableModel(model)
-    ? ""
-    : ` Attenzione: ${model.manualLabels}.`;
+  const labels = isTableModel(model) ? "" : ` ${model.manualLabels}.`;
   $("#model-facts").textContent =
     `${model.name}: ${facts.join(", ")}.${labels}`;
   $("#source").textContent = `${model.brand} ${model.name}, ${model.source}`;

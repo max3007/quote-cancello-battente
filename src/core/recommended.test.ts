@@ -5,6 +5,7 @@ import {
   FAAC_415,
   FAAC_S418_STOPS,
 } from "../data/faac/faac";
+import { CAME_AXO_3, CAME_KRONO_300 } from "../data/came/came";
 import { checkRecommended, recommendedFor } from "./recommended";
 
 describe("recommendedFor", () => {
@@ -40,7 +41,7 @@ describe("checkRecommended", () => {
     expect(checkRecommended(FAAC_415, 150, 145, 50).opening).toBe("90");
     expect(checkRecommended(FAAC_415, 130, 130, 50).opening).toBe("over90");
     const short = checkRecommended(FAAC_415, 160, 150, 50);
-    expect(short.opening).toBeNull();
+    expect(short.opening).toBe("short");
     expect(short.warnings).toContain("STROKE_TOO_SHORT");
   });
 
@@ -62,5 +63,33 @@ describe("checkRecommended", () => {
 
   it("does not flag the difference on a row of the manual", () => {
     expect(checkRecommended(FAAC_400_LONG, 160, 200, 150).warnings).toEqual([]);
+  });
+});
+
+describe("checkRecommended without a stroke rule (CAME)", () => {
+  it("never claims an angle off the manual's rows", () => {
+    const r = checkRecommended(CAME_KRONO_300, 140, 120, 40);
+    expect(r.opening).toBe("unknown");
+    expect(r.matched).toBeNull();
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("recognises a manual row", () => {
+    expect(checkRecommended(CAME_KRONO_300, 130, 110, 50).matched?.alpha).toBe(
+      120,
+    );
+  });
+
+  it("checks x and Z against the manual's limits only", () => {
+    const r = checkRecommended(CAME_KRONO_300, 200, 100, 70);
+    expect(r.warnings).toEqual(["X_ABOVE_MAX", "Z_TOO_SMALL"]);
+  });
+
+  it("lists the AXO row with C max 0 only for x = 0", () => {
+    // Same angle: a and b closer first (140/100 before 150/80).
+    expect(recommendedFor(CAME_AXO_3, 0, 120).map((c) => c.b)).toEqual([
+      100, 80,
+    ]);
+    expect(recommendedFor(CAME_AXO_3, 1, 120).map((c) => c.b)).toEqual([100]);
   });
 });

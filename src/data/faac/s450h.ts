@@ -23,7 +23,7 @@ export const FAAC_S450H: RangeModel = {
   maxStroke: 311,
   xMax: 170,
   manualLabels:
-    "nel manuale FAAC a = B, x = D; b = x + Z del foro della staffa posteriore",
+    "Attenzione: nel manuale FAAC a = B, x = D; b = x + Z del foro della staffa posteriore",
   aRanges: [
     [75, 84],
     [85, 94],

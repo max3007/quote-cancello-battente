@@ -26,6 +26,14 @@ import {
   FAAC_S418_OPEN_STOP,
   FAAC_S418_STOPS,
 } from "./faac/faac";
+import {
+  CAME_ATI_3000,
+  CAME_ATI_5000,
+  CAME_AXO_3,
+  CAME_AXO_5,
+  CAME_KRONO_300,
+  CAME_KRONO_510,
+} from "./came/came";
 import { FAAC_S450H } from "./faac/s450h";
 import { isTableModel, type ActuatorModel, type Model } from "./types";
 
@@ -68,6 +76,17 @@ export const BRANDS: readonly Brand[] = [
       FAAC_400,
       FAAC_400_LONG,
       FAAC_S450H,
+    ],
+  },
+  {
+    name: "CAME",
+    models: [
+      CAME_ATI_3000,
+      CAME_ATI_5000,
+      CAME_KRONO_300,
+      CAME_KRONO_510,
+      CAME_AXO_3,
+      CAME_AXO_5,
     ],
   },
 ];

@@ -10,8 +10,10 @@
  */
 import type { RecommendedConfig, RecommendedModel } from "../types";
 
-const LABELS_UPPER = "nel manuale FAAC a = B, b = A, x = D, interasse = L";
-const LABELS_LOWER = "nel manuale FAAC a = b, b = a, x = d, interasse = Lo";
+const LABELS_UPPER =
+  "Attenzione: nel manuale FAAC a = B, b = A, x = D, interasse = L, e C è la corsa";
+const LABELS_LOWER =
+  "Attenzione: nel manuale FAAC a = b, b = a, x = d, interasse = Lo, e c è la corsa";
 
 /** Model-level limits derived from its configurations. */
 function limits(configs: readonly RecommendedConfig[]) {
@@ -22,9 +24,15 @@ function limits(configs: readonly RecommendedConfig[]) {
 }
 
 function model(
-  m: Omit<RecommendedModel, "kind" | "brand" | "xMax" | "zMin">,
+  m: Omit<RecommendedModel, "kind" | "brand" | "xMax" | "zMin" | "strokeRule">,
 ): RecommendedModel {
-  return { kind: "recommended", brand: "FAAC", ...limits(m.configs), ...m };
+  return {
+    kind: "recommended",
+    brand: "FAAC",
+    strokeRule: true,
+    ...limits(m.configs),
+    ...m,
+  };
 }
 
 /** Manual 415, fig. 4 table and section 4.3.1. Useful stroke from the table. */

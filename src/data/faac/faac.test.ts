@@ -4,15 +4,17 @@ import { isRecommended } from "../types";
 import { FAAC_415, FAAC_415_L, FAAC_S418_OPEN_STOP } from "./faac";
 import { FAAC_S450H } from "./s450h";
 
-const faac = ALL_MODELS.filter(isRecommended);
+const recommended = ALL_MODELS.filter(isRecommended);
 
-describe.each(faac)("$name configurations", (model) => {
+describe.each(recommended)("$name configurations", (model) => {
   it("keeps Z = b - x at its minimum when x is at its maximum", () => {
     for (const c of model.configs) expect(c.b - c.xMax).toBe(c.zMin);
   });
 
-  it("follows a + b = C at 90° and a + b < C beyond", () => {
+  it("follows a + b = C at 90° and a + b < C beyond, when stated", () => {
+    if (!model.strokeRule) return;
     for (const c of model.configs) {
+      if (c.stroke === undefined) throw new Error("missing stroke");
       // Table B of the 400 manual prints a 200, b 160, c 380 for 90°.
       if (model.id === "faac-400-long") expect(c.a + c.b).toBe(360);
       else if (c.alpha === 90) expect(c.a + c.b).toBe(c.stroke);
@@ -22,7 +24,8 @@ describe.each(faac)("$name configurations", (model) => {
 
   it("stays within the model's stroke and limits", () => {
     for (const c of model.configs) {
-      expect(c.stroke).toBeLessThanOrEqual(model.maxStroke);
+      if (c.stroke !== undefined && model.maxStroke !== undefined)
+        expect(c.stroke).toBeLessThanOrEqual(model.maxStroke);
       expect(c.xMax).toBeLessThanOrEqual(model.xMax);
       expect(c.zMin).toBeGreaterThanOrEqual(model.zMin);
     }

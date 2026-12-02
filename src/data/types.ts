@@ -130,8 +130,8 @@ export interface RecommendedConfig {
   alpha: number;
   a: number;
   b: number;
-  /** Useful stroke C to set, in mm. */
-  stroke: number;
+  /** Useful stroke C to set, in mm, when the manual gives it. */
+  stroke?: number;
   /** Largest x for this configuration, in mm. */
   xMax: number;
   /** Smallest Z = b - x for this configuration, in mm. */
@@ -151,14 +151,18 @@ export interface RecommendedModel {
   source: string;
   /** Distance from rear pivot to front bracket (L in FAAC manuals), mm. */
   fixingDistanceC: number;
-  /** Largest useful stroke the model allows, in mm. */
-  maxStroke: number;
+  /** Largest useful stroke the model allows, in mm, when stated. */
+  maxStroke?: number;
+  /** True when the manual states a + b = C for 90°, a + b < C beyond. */
+  strokeRule: boolean;
   /** Smallest Z = b - x over all configurations, in mm (inclusive). */
   zMin: number;
   /** Largest x over all configurations, in mm. */
   xMax: number;
-  /** Largest recommended difference between a and b, in mm. */
-  maxAbDifference: number;
+  /** Largest recommended difference between a and b, in mm, if stated. */
+  maxAbDifference?: number;
+  /** What the manual says about other a and b, when it gives no rule. */
+  angleHint?: string;
   /** How the manual names a, b and x, e.g. "a = B, b = A, x = D". */
   manualLabels: string;
   configs: readonly RecommendedConfig[];
