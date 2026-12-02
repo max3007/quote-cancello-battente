@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ALL_MODELS, BRANDS, DEFAULT_MODEL, findModel } from "./catalog";
-import { cellAlpha, isRecommended, type ActuatorModel } from "./types";
+import { cellAlpha, isTableModel, type ActuatorModel } from "./types";
 
-const TABLE_MODELS = ALL_MODELS.filter(
-  (m): m is ActuatorModel => !isRecommended(m),
-);
+const TABLE_MODELS = ALL_MODELS.filter(isTableModel);
 
 /**
  * Cells where the manual itself breaks the "larger b never opens wider" rule,

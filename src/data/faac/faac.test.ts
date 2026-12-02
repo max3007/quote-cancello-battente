@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ALL_MODELS } from "../catalog";
 import { isRecommended } from "../types";
 import { FAAC_415, FAAC_415_L, FAAC_S418_OPEN_STOP } from "./faac";
+import { FAAC_S450H } from "./s450h";
 
 const faac = ALL_MODELS.filter(isRecommended);
 
@@ -39,5 +40,44 @@ describe("FAAC values from the manuals", () => {
   it("has the fixing distances L", () => {
     expect(FAAC_415.fixingDistanceC).toBe(1110);
     expect(FAAC_415_L.fixingDistanceC).toBe(1290);
+  });
+});
+
+describe("FAAC S450H table", () => {
+  const M = FAAC_S450H;
+
+  it("has one row per x range and one column per a range", () => {
+    expect(M.cells).toHaveLength(M.xRanges.length);
+    for (const row of M.cells) expect(row).toHaveLength(M.aRanges.length);
+  });
+
+  it("has contiguous ranges", () => {
+    for (const ranges of [M.aRanges, M.xRanges])
+      ranges
+        .slice(1)
+        .forEach(([min], i) => expect(min).toBe(ranges[i]![1] + 1));
+  });
+
+  it("has each row's cells contiguous and holes 1 to 3", () => {
+    for (const row of M.cells) {
+      const filled = row.map((c) => c !== null);
+      const first = filled.indexOf(true);
+      const last = filled.lastIndexOf(true);
+      expect(filled.slice(first, last + 1).every(Boolean)).toBe(true);
+      for (const c of row) if (c) expect([1, 2, 3]).toContain(c.hole);
+    }
+  });
+
+  it.each([
+    // [x row, a column, alpha, hole] read from table 1
+    [0, 6, 115, 3],
+    [2, 7, 111, 2],
+    [6, 6, 111, 1],
+    [8, 5, 106, 1],
+    [10, 1, 90, 2],
+    [15, 0, 90, 1],
+    [9, 7, 92, 1],
+  ] as const)("row %i column %i is %i° hole %i", (r, col, alpha, hole) => {
+    expect(M.cells[r]![col]).toEqual({ alpha, hole });
   });
 });

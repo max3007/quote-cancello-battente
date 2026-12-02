@@ -1,4 +1,9 @@
-import type { ActuatorModel, RecommendedModel } from "../data/types";
+import type {
+  ActuatorModel,
+  RangeModel,
+  RecommendedModel,
+} from "../data/types";
+import type { RangeCheck, RangeWarning } from "../core/ranges";
 import type { RecommendedCheck, RecommendedWarning } from "../core/recommended";
 import type { VerifyResult, WarningCode } from "../core/lookup";
 
@@ -46,5 +51,24 @@ export function recommendedWarningText(
       return `a e b differiscono di più di ${model.maxAbDifference} mm: la velocità dell'anta varierà molto durante la corsa.`;
     case "STROKE_TOO_SHORT":
       return `Per 90° servirebbe una corsa di ${r.strokeFor90} mm, il ${model.name} arriva a ${model.maxStroke} mm. Riduci a o b.`;
+  }
+}
+
+export function rangeWarningText(
+  code: RangeWarning,
+  model: RangeModel,
+  r: RangeCheck,
+): string {
+  switch (code) {
+    case "X_OUT_OF_TABLE":
+      return `La tabella copre x da ${model.xRanges[0]![0]} a ${model.xMax} mm: fuori da questo intervallo serve una nicchia o un altro modello.`;
+    case "A_OUT_OF_TABLE":
+      return `La tabella copre a da ${model.aRanges[0]![0]} a ${model.aRanges[model.aRanges.length - 1]![1]} mm.`;
+    case "EMPTY_CELL":
+      return "Il manuale non prevede questa combinazione di a e x: prova un altro a.";
+    case "WRONG_HOLE": {
+      const z = r.hole === null ? null : model.holeZ[r.hole];
+      return `Il manuale prescrive il foro ${r.hole} (Z = ${z} mm), quindi b = ${r.expectedB} mm; con il b misurato Z vale ${r.z} mm.`;
+    }
   }
 }

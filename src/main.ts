@@ -1,18 +1,26 @@
 import "./style.css";
 import { BRANDS, DEFAULT_MODEL, findModel } from "./data/catalog";
 import {
+  isRangeModel,
   isRecommended,
+  isTableModel,
   type ActuatorModel,
   type Model,
   type RearBracket,
+  type RangeModel,
   type RecommendedModel,
   type WeightClass,
 } from "./data/types";
 import { checkRecommended, recommendedFor } from "./core/recommended";
+import { checkRange, rangeOptions } from "./core/ranges";
 import { verify, type LeafInfo } from "./core/lookup";
 import { suggest, type Suggestion } from "./core/suggest";
 import { drawingSvg } from "./ui/drawing";
-import { recommendedWarningText, warningText } from "./ui/messages";
+import {
+  rangeWarningText,
+  recommendedWarningText,
+  warningText,
+} from "./ui/messages";
 
 type Mode = "design" | "check";
 
@@ -88,7 +96,7 @@ function leafInfo(): LeafInfo | undefined {
 
 const halfThickness = (model: Model) =>
   (num(state.thickness) ??
-    (isRecommended(model) ? undefined : model.referenceLeafThickness) ??
+    (isTableModel(model) ? model.referenceLeafThickness : undefined) ??
     40) / 2;
 
 type Selection = { a: number; b: number; alpha: number | null } | null;
@@ -101,12 +109,13 @@ function quoteList(
   alpha: number | null,
   rearBracket: RearBracket | null,
   extraRows = "",
+  aText = `${a} mm`,
 ): string {
   const bracketRow = rearBracket
     ? `<div><dt>Staffa posteriore <small>Z ${rearBracket.zMin}–${rearBracket.zMax} mm</small></dt><dd>${rearBracket.optional ? "opzionale" : "in dotazione"}</dd></div>`
     : "";
   return `<dl class="quotes">
-    <div><dt>a</dt><dd>${a} mm</dd></div>
+    <div><dt>a</dt><dd>${aText}</dd></div>
     <div><dt>b</dt><dd>${b} mm</dd></div>
     <div><dt>Z <small>staffa posteriore oltre il filo pilastro</small></dt><dd>${b - x} mm</dd></div>${bracketRow}${extraRows}
     <div><dt>C <small>interasse perno posteriore → staffa anteriore</small></dt><dd>${model.fixingDistanceC} mm</dd></div>
@@ -259,6 +268,69 @@ function renderRecommendedCheck(model: RecommendedModel): Selection {
   return { a, b, alpha };
 }
 
+const holeRow = (hole: number, z: number) =>
+  `<div><dt>Foro staffa posteriore <small>${hole === 1 ? "il più vicino al pilastro" : hole === 3 ? "il più lontano dal pilastro" : "centrale"}</small></dt><dd>${hole} (Z ${z} mm)</dd></div>`;
+
+function renderRangeDesign(model: RangeModel): Selection {
+  const x = num(state.x);
+  const minAlpha = num(state.minAlpha);
+  if (x === null || minAlpha === null) {
+    results.innerHTML = `<p class="hint">Inserisci x e l'apertura minima per vedere le combinazioni.</p>`;
+    return null;
+  }
+  const list = rangeOptions(model, x, minAlpha);
+  if (list.length === 0) {
+    const [xMin] = model.xRanges[0]!;
+    const reason =
+      x < xMin || x > model.xMax
+        ? `La tabella del ${model.name} copre x da ${xMin} a ${model.xMax} mm, qui x = ${x} mm.`
+        : `Con x = ${x} mm nessuna combinazione del ${model.name} raggiunge ${minAlpha}°: prova un'apertura minore o una nicchia nel pilastro.`;
+    results.innerHTML = `<div class="status bad"><p>${reason}</p></div>`;
+    return null;
+  }
+  const key = (o: { aMin: number }) => `${o.aMin}`;
+  const picked = list.find((o) => key(o) === state.picked) ?? list[0]!;
+  const rows = list
+    .map(
+      (
+        o,
+      ) => `<li><button type="button" data-pick="${key(o)}" aria-pressed="${o === picked}">
+        <span class="ab">a ${o.aMin}–${o.aMax}<span class="sep"></span>b ${o.b}</span>
+        <span class="meta">foro ${o.hole}, fino a ${o.alpha}°</span></button></li>`,
+    )
+    .join("");
+  const a = Math.round((picked.aMin + picked.aMax) / 2);
+  results.innerHTML = `<h2>Combinazioni possibili</h2>
+    <p class="hint">Il manuale dà l'angolo per fasce di a e di x e il foro della staffa posteriore; b = x + Z del foro. In ordine: angolo più piccolo che basta.</p>
+    <ol class="picks">${rows}</ol>
+    <h2>Quote da riportare</h2>${quoteList(model, a, picked.b, x, picked.alpha, null, holeRow(picked.hole, picked.z), `${picked.aMin}–${picked.aMax} mm`)}`;
+  return { a, b: picked.b, alpha: picked.alpha };
+}
+
+function renderRangeCheck(model: RangeModel): Selection {
+  const a = num(state.a);
+  const b = num(state.b);
+  const x = num(state.x);
+  if (a === null || b === null || x === null) {
+    results.innerHTML = `<p class="hint">Inserisci a, b e x misurati sul posto.</p>`;
+    return null;
+  }
+  const r = checkRange(model, a, b, x);
+  const headline =
+    r.alpha === null
+      ? "Quote non coperte dalla tabella"
+      : `Apertura massima ${r.alpha}° con il foro ${r.hole}`;
+  const status = r.alpha === null ? "bad" : r.warnings.length ? "warn" : "good";
+  const warns = r.warnings
+    .map((w) => `<li>${rangeWarningText(w, model, r)}</li>`)
+    .join("");
+  const hole = r.hole !== null ? holeRow(r.hole, model.holeZ[r.hole]!) : "";
+  results.innerHTML = `<div class="status ${status}">
+      <p class="headline">${headline}</p>${warns ? `<ul>${warns}</ul>` : ""}</div>
+    <h2>Quote</h2>${quoteList(model, a, b, x, r.alpha, null, hole)}`;
+  return { a, b, alpha: r.alpha };
+}
+
 function renderCheck(model: ActuatorModel): Selection {
   const a = num(state.a);
   const b = num(state.b);
@@ -295,9 +367,13 @@ function render(): void {
     ? state.mode === "design"
       ? renderRecommendedDesign(model)
       : renderRecommendedCheck(model)
-    : state.mode === "design"
-      ? renderDesign(model)
-      : renderCheck(model);
+    : isRangeModel(model)
+      ? state.mode === "design"
+        ? renderRangeDesign(model)
+        : renderRangeCheck(model)
+      : state.mode === "design"
+        ? renderDesign(model)
+        : renderCheck(model);
   const x = num(state.x);
   drawing.innerHTML =
     sel && x !== null
@@ -349,20 +425,20 @@ function renderModelInfo(model: Model): void {
     `interasse C ${model.fixingDistanceC} mm`,
     model.xMax ? `x massimo ${model.xMax} mm` : "",
   ].filter(Boolean);
-  const labels = isRecommended(model)
-    ? ` Attenzione: ${model.manualLabels}.`
-    : "";
+  const labels = isTableModel(model)
+    ? ""
+    : ` Attenzione: ${model.manualLabels}.`;
   $("#model-facts").textContent =
     `${model.name}: ${facts.join(", ")}.${labels}`;
   $("#source").textContent = `${model.brand} ${model.name}, ${model.source}`;
-  const refThickness = isRecommended(model)
-    ? undefined
-    : model.referenceLeafThickness;
+  const refThickness = isTableModel(model)
+    ? model.referenceLeafThickness
+    : undefined;
   $("#note-thickness").textContent = refThickness
     ? `La tabella è calcolata per ante spesse ${refThickness} mm: verifica sempre che non ci siano collisioni tra cancello e attuatore.`
     : "Verifica sempre che non ci siano collisioni tra cancello e attuatore.";
   document.body.dataset.thicknessTable =
-    !isRecommended(model) && model.thicknessTable ? "yes" : "no";
+    isTableModel(model) && model.thicknessTable ? "yes" : "no";
 }
 
 function syncForm(): void {

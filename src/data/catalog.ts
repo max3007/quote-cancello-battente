@@ -26,7 +26,8 @@ import {
   FAAC_S418_OPEN_STOP,
   FAAC_S418_STOPS,
 } from "./faac/faac";
-import { isRecommended, type ActuatorModel, type Model } from "./types";
+import { FAAC_S450H } from "./faac/s450h";
+import { isTableModel, type ActuatorModel, type Model } from "./types";
 
 export interface Brand {
   name: string;
@@ -66,6 +67,7 @@ export const BRANDS: readonly Brand[] = [
       FAAC_S418_NO_STOPS,
       FAAC_400,
       FAAC_400_LONG,
+      FAAC_S450H,
     ],
   },
 ];
@@ -88,5 +90,5 @@ export function findModel(id: string): Model | undefined {
 /** Like findModel, for a model with an angle table. */
 export function findTableModel(id: string): ActuatorModel | undefined {
   const m = findModel(id);
-  return m && !isRecommended(m) ? m : undefined;
+  return m && isTableModel(m) ? m : undefined;
 }

@@ -164,7 +164,46 @@ export interface RecommendedModel {
   configs: readonly RecommendedConfig[];
 }
 
-export type Model = ActuatorModel | RecommendedModel;
+/** Angle and rear bracket hole for one cell of a range table. */
+export interface RangeCell {
+  alpha: number;
+  hole: number;
+}
+
+/**
+ * Model whose manual gives the angle and the rear bracket hole by ranges of
+ * a and x; b follows from the hole: b = x + Z of that hole.
+ */
+export interface RangeModel {
+  kind: "range";
+  id: string;
+  brand: string;
+  family: string;
+  name: string;
+  source: string;
+  /** Distance from rear pivot to front bracket, mm. */
+  fixingDistanceC: number;
+  maxStroke: number;
+  /** Largest x in the table, mm. */
+  xMax: number;
+  /** How the manual names a, b and x. */
+  manualLabels: string;
+  /** Column ranges of a, inclusive, mm. */
+  aRanges: readonly (readonly [number, number])[];
+  /** Row ranges of x, inclusive, mm. */
+  xRanges: readonly (readonly [number, number])[];
+  /** Cells indexed [row of x][column of a]; null where the table is empty. */
+  cells: readonly (readonly (RangeCell | null)[])[];
+  /** Z of each rear bracket hole, by hole number, mm. */
+  holeZ: Readonly<Record<number, number>>;
+}
+
+export type Model = ActuatorModel | RecommendedModel | RangeModel;
 
 export const isRecommended = (m: Model): m is RecommendedModel =>
   m.kind === "recommended";
+
+export const isRangeModel = (m: Model): m is RangeModel => m.kind === "range";
+
+export const isTableModel = (m: Model): m is ActuatorModel =>
+  m.kind === undefined || m.kind === "table";
