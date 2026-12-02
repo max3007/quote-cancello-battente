@@ -12,6 +12,8 @@ const KNOWN_COLUMN_ANOMALIES: Record<string, readonly string[]> = {
   // "a/b" of the cell that opens wider than the one above it.
   "bft-phobos-ac-a25": ["170/120"],
   "bft-phobos-ac-a50": ["100/150", "110/150", "120/140", "190/200"],
+  // Graph 2 draws the 95-100° zone above part of the 90-95° one.
+  "nice-toona-7": ["260/210", "270/200", "280/200"],
 };
 
 describe.each(TABLE_MODELS)("$name table data", (model: ActuatorModel) => {

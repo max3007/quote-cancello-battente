@@ -35,6 +35,14 @@ import {
   CAME_KRONO_510,
 } from "./came/came";
 import { FAAC_S450H } from "./faac/s450h";
+import {
+  TOONA_4,
+  TOONA_5,
+  TOONA_7,
+  TOONA_TO4006,
+  TOONA_TO5016,
+} from "./nice/toona";
+import { WINGO_4, WINGO_5 } from "./nice/wingo";
 import { isTableModel, type ActuatorModel, type Model } from "./types";
 
 export interface Brand {
@@ -87,6 +95,18 @@ export const BRANDS: readonly Brand[] = [
       CAME_KRONO_510,
       CAME_AXO_3,
       CAME_AXO_5,
+    ],
+  },
+  {
+    name: "Nice",
+    models: [
+      TOONA_4,
+      TOONA_TO4006,
+      TOONA_5,
+      TOONA_TO5016,
+      TOONA_7,
+      WINGO_4,
+      WINGO_5,
     ],
   },
 ];
