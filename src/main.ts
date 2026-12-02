@@ -453,9 +453,17 @@ function renderModelInfo(model: Model): void {
   const refThickness = isTableModel(model)
     ? model.referenceLeafThickness
     : undefined;
-  $("#note-thickness").textContent = refThickness
+  const collision = refThickness
     ? `La tabella è calcolata per ante spesse ${refThickness} mm: verifica sempre che non ci siano collisioni tra cancello e attuatore.`
     : "Verifica sempre che non ci siano collisioni tra cancello e attuatore.";
+  const notes = $<HTMLUListElement>("#manual-notes");
+  notes.replaceChildren(
+    ...[...model.notes, collision].map((text) => {
+      const li = document.createElement("li");
+      li.textContent = text;
+      return li;
+    }),
+  );
   document.body.dataset.thicknessTable =
     isTableModel(model) && model.thicknessTable ? "yes" : "no";
 }
