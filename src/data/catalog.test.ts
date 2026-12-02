@@ -6,7 +6,11 @@ import { cellAlpha, type ActuatorModel } from "./types";
  * Cells where the manual itself breaks the "larger b never opens wider" rule,
  * checked against the printed table: they are not transcription errors.
  */
-const KNOWN_COLUMN_ANOMALIES: Record<string, readonly string[]> = {};
+const KNOWN_COLUMN_ANOMALIES: Record<string, readonly string[]> = {
+  // "a/b" of the cell that opens wider than the one above it.
+  "bft-phobos-ac-a25": ["170/120"],
+  "bft-phobos-ac-a50": ["100/150", "110/150", "120/140", "190/200"],
+};
 
 describe.each(ALL_MODELS)("$name table data", (model: ActuatorModel) => {
   it("has one row per b value and one column per a value", () => {
@@ -32,17 +36,17 @@ describe.each(ALL_MODELS)("$name table data", (model: ActuatorModel) => {
   // Transcription sanity check: for a fixed a, a larger b never opens wider.
   it("has non-increasing alpha down each column", () => {
     const allowed = KNOWN_COLUMN_ANOMALIES[model.id] ?? [];
+    const found: string[] = [];
     model.aValues.forEach((a, col) => {
-      let prev: { b: number; v: number } | null = null;
+      let prev: number | null = null;
       model.bValues.forEach((b, row) => {
         const v = model.alpha[row]![col];
         if (v == null) return;
-        if (prev && v > prev.v && !allowed.includes(`${a}/${b}`)) {
-          expect.fail(`a=${a}: b=${b} gives ${v}° > ${prev.v}° at b=${prev.b}`);
-        }
-        prev = { b, v };
+        if (prev !== null && v > prev) found.push(`${a}/${b}`);
+        prev = v;
       });
     });
+    expect(found).toEqual(allowed);
   });
 
   it("has each row's filled cells contiguous", () => {

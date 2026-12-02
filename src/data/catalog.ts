@@ -1,4 +1,19 @@
+import {
+  KUSTOS_ULTRA_BT_A25,
+  KUSTOS_ULTRA_BT_A40,
+} from "./bft/kustos-ultra-bt-a";
+import {
+  KUSTOS_ULTRA_BT_B25,
+  KUSTOS_ULTRA_BT_B40,
+} from "./bft/kustos-ultra-bt-b";
+import { PHOBOS_AC_A25, PHOBOS_AC_A50 } from "./bft/phobos-ac-a";
+import { PHOBOS_AC_B25, PHOBOS_AC_B50 } from "./bft/phobos-ac-b";
 import { PHOBOS_BT_A25, PHOBOS_BT_A40 } from "./bft/phobos-bt-a";
+import {
+  PHOBOS_BT_B25,
+  PHOBOS_BT_B40,
+  PHOBOS_VELOCE_BT_B35,
+} from "./bft/phobos-bt-b";
 import type { ActuatorModel } from "./types";
 
 export interface Brand {
@@ -9,7 +24,21 @@ export interface Brand {
 export const BRANDS: readonly Brand[] = [
   {
     name: "BFT",
-    models: [PHOBOS_BT_A25, PHOBOS_BT_A40],
+    models: [
+      PHOBOS_BT_A25,
+      PHOBOS_BT_A40,
+      PHOBOS_BT_B25,
+      PHOBOS_BT_B40,
+      PHOBOS_VELOCE_BT_B35,
+      PHOBOS_AC_A25,
+      PHOBOS_AC_A50,
+      PHOBOS_AC_B25,
+      PHOBOS_AC_B50,
+      KUSTOS_ULTRA_BT_A25,
+      KUSTOS_ULTRA_BT_A40,
+      KUSTOS_ULTRA_BT_B25,
+      KUSTOS_ULTRA_BT_B40,
+    ],
   },
 ];
 
