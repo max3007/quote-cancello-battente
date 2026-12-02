@@ -9,6 +9,7 @@
  * this app's convention.
  */
 import type { RecommendedConfig, RecommendedModel } from "../types";
+import { NOTES_FAAC_400, NOTES_FAAC_415, NOTES_FAAC_S418 } from "../notes";
 
 const LABELS_UPPER =
   "Attenzione: nel manuale FAAC a = B, b = A, x = D, interasse = L, e C è la corsa";
@@ -43,6 +44,7 @@ export const FAAC_415 = model({
   family: "415 (elettromeccanico)",
   name: "415 / 415 LS / 24V / 115V",
   source: SOURCE_415,
+  notes: NOTES_FAAC_415,
   fixingDistanceC: 1110,
   maxStroke: 295,
   maxAbDifference: 40,
@@ -58,6 +60,7 @@ export const FAAC_415_L = model({
   family: "415 (elettromeccanico)",
   name: "415 L / 415 L LS / 24V / 115V",
   source: SOURCE_415,
+  notes: NOTES_FAAC_415,
   fixingDistanceC: 1290,
   maxStroke: 390,
   maxAbDifference: 40,
@@ -80,6 +83,7 @@ export const FAAC_S418_STOPS = model({
   family: "S418 (elettromeccanico)",
   name: "S418 con fermi in apertura e chiusura",
   source: SOURCE_S418,
+  notes: NOTES_FAAC_S418,
   fixingDistanceC: 690,
   maxStroke: 350,
   maxAbDifference: 40,
@@ -96,6 +100,7 @@ export const FAAC_S418_OPEN_STOP = model({
   family: "S418 (elettromeccanico)",
   name: "S418 con solo fermo in apertura",
   source: SOURCE_S418,
+  notes: NOTES_FAAC_S418,
   fixingDistanceC: 708,
   maxStroke: 360,
   maxAbDifference: 40,
@@ -112,6 +117,7 @@ export const FAAC_S418_NO_STOPS = model({
   family: "S418 (elettromeccanico)",
   name: "S418 senza fermi meccanici",
   source: SOURCE_S418,
+  notes: NOTES_FAAC_S418,
   fixingDistanceC: 708,
   maxStroke: 390,
   maxAbDifference: 40,
@@ -135,6 +141,7 @@ export const FAAC_400 = model({
   family: "400 (oleodinamico)",
   name: "400 standard (CBC, SB, SBS, CBAC)",
   source: SOURCE_400,
+  notes: NOTES_FAAC_400,
   fixingDistanceC: 960,
   maxStroke: 260,
   maxAbDifference: 20,
@@ -148,6 +155,7 @@ export const FAAC_400_LONG = model({
   family: "400 (oleodinamico)",
   name: "400 versione lunga",
   source: SOURCE_400,
+  notes: NOTES_FAAC_400,
   fixingDistanceC: 1200,
   maxStroke: 380,
   maxAbDifference: 20,

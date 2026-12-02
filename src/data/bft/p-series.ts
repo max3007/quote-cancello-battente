@@ -8,6 +8,7 @@
  * The printed grid also has a 285 mm row and column, both empty.
  */
 import type { ActuatorModel } from "../types";
+import { NOTES_BFT_P } from "../notes";
 
 const _ = null;
 
@@ -17,6 +18,7 @@ export const P7_P45: ActuatorModel = {
   family: "P (oleodinamico)",
   name: "P7 / P4.5",
   source: "manuale BFT D811223_06, fig. 2-3",
+  notes: NOTES_BFT_P,
   fixingDistanceC: 1325,
   maxStroke: 390,
   bodyLength: 1418,

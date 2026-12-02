@@ -9,6 +9,7 @@
  */
 import type { ActuatorModel } from "../types";
 import { THICKNESS_TABLE_LARGE, THICKNESS_TABLE_SMALL } from "./common";
+import { NOTES_BFT_KUSTOS_A } from "../notes";
 
 const _ = null;
 const SOURCE = "manuale BFT D812871 00100_02, fig. B";
@@ -19,6 +20,7 @@ export const KUSTOS_ULTRA_BT_A25: ActuatorModel = {
   family: "Kustos Ultra BT A",
   name: "Kustos Ultra BT A25",
   source: SOURCE,
+  notes: NOTES_BFT_KUSTOS_A,
   fixingDistanceC: 1070,
   maxStroke: 250,
   bodyLength: 1090,
@@ -60,6 +62,7 @@ export const KUSTOS_ULTRA_BT_A40: ActuatorModel = {
   family: "Kustos Ultra BT A",
   name: "Kustos Ultra BT A40",
   source: SOURCE,
+  notes: NOTES_BFT_KUSTOS_A,
   fixingDistanceC: 1190,
   maxStroke: 310,
   bodyLength: 1210,

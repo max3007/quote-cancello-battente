@@ -18,6 +18,7 @@
  * Optimal cells lie on the "r.i.l." (recommended installation line, a = b).
  */
 import type { ActuatorModel } from "../types";
+import { NOTES_NICE_TOONA_4_5, NOTES_NICE_TOONA_7 } from "../notes";
 
 const ANGLE_NOTE =
   "Il grafico Nice dà fasce di apertura (es. 100°÷110°): qui l'angolo è il minimo della fascia.";
@@ -30,6 +31,7 @@ export const TOONA_4: ActuatorModel = {
   family: "Toona",
   name: "Toona 4 (TO4005, TO4015, TO4024, TO4605)",
   source: "manuale Nice Toona serie 4-5-6-7, grafico 2 e tabella 1",
+  notes: NOTES_NICE_TOONA_4_5,
   fixingDistanceC: 730,
   maxStroke: 385,
   bodyLength: 820,
@@ -63,6 +65,7 @@ export const TOONA_TO4006: ActuatorModel = {
   family: "Toona",
   name: "Toona TO4006",
   source: "manuale Nice Toona serie 4-5-6-7, grafico 2 e tabella 1",
+  notes: NOTES_NICE_TOONA_4_5,
   fixingDistanceC: 695,
   maxStroke: 350,
   bodyLength: 820,
@@ -94,6 +97,7 @@ export const TOONA_5: ActuatorModel = {
   family: "Toona",
   name: "Toona 5 (TO5015, TO5024, TO5024I, TO5024HS, TO5605)",
   source: "manuale Nice Toona serie 4-5-6-7, grafico 2 e tabella 1",
+  notes: NOTES_NICE_TOONA_4_5,
   fixingDistanceC: 880,
   maxStroke: 540,
   bodyLength: 965,
@@ -145,6 +149,7 @@ export const TOONA_TO5016: ActuatorModel = {
   family: "Toona",
   name: "Toona TO5016",
   source: "manuale Nice Toona serie 4-5-6-7, grafico 2 e tabella 1",
+  notes: NOTES_NICE_TOONA_4_5,
   fixingDistanceC: 845,
   maxStroke: 505,
   bodyLength: 965,
@@ -194,6 +199,7 @@ export const TOONA_7: ActuatorModel = {
   family: "Toona",
   name: "Toona 6-7 (TO6024HS, TO7024)",
   source: "manuale Nice Toona serie 4-5-6-7, grafico 2 e tabella 1",
+  notes: NOTES_NICE_TOONA_7,
   fixingDistanceC: 1070,
   maxStroke: 584,
   bodyLength: 1200,

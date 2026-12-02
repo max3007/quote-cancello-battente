@@ -10,6 +10,7 @@
  * thrust, and a larger A does the opposite.
  */
 import type { RecommendedConfig, RecommendedModel } from "../types";
+import { NOTES_CAME_ATI, NOTES_CAME_AXO, NOTES_CAME_KRONO } from "../notes";
 
 const LABELS =
   "Nel manuale CAME a e b si chiamano A e B; attenzione: lì C max è la x massima, l'interasse è E";
@@ -23,7 +24,13 @@ const row = (alpha: number, a: number, b: number, xMax: number) =>
 function model(
   m: Pick<
     RecommendedModel,
-    "id" | "family" | "name" | "source" | "fixingDistanceC" | "configs"
+    | "id"
+    | "family"
+    | "name"
+    | "source"
+    | "notes"
+    | "fixingDistanceC"
+    | "configs"
   >,
 ): RecommendedModel {
   return {
@@ -51,6 +58,7 @@ export const CAME_ATI_3000 = model({
   family: "ATI (elettromeccanico)",
   name: "ATI A3000 / A3024 (ante fino a 3 m)",
   source: SOURCE_ATI,
+  notes: NOTES_CAME_ATI,
   fixingDistanceC: 720,
   configs: [row(90, 130, 130, 60), row(120, 130, 110, 50)],
 });
@@ -60,6 +68,7 @@ export const CAME_ATI_5000 = model({
   family: "ATI (elettromeccanico)",
   name: "ATI A5000 / A5024 (ante fino a 5 m)",
   source: SOURCE_ATI,
+  notes: NOTES_CAME_ATI,
   fixingDistanceC: 920,
   configs: [row(90, 200, 200, 120), row(130, 200, 140, 70)],
 });
@@ -72,6 +81,7 @@ export const CAME_KRONO_300 = model({
   family: "KRONO (elettromeccanico)",
   name: "KRONO KR300 / KR302 / KR310 / KR312",
   source: SOURCE_KRONO,
+  notes: NOTES_CAME_KRONO,
   fixingDistanceC: 910,
   configs: [row(90, 130, 130, 60), row(120, 130, 110, 50)],
 });
@@ -81,6 +91,7 @@ export const CAME_KRONO_510 = model({
   family: "KRONO (elettromeccanico)",
   name: "KRONO KR510 / KR512",
   source: SOURCE_KRONO,
+  notes: NOTES_CAME_KRONO,
   fixingDistanceC: 1310,
   configs: [row(90, 200, 200, 120), row(130, 200, 140, 70)],
 });
@@ -98,6 +109,7 @@ export const CAME_AXO_3 = model({
   family: "AXO (elettromeccanico)",
   name: "AXO AX3024 / AX302304 / AX402306 / AX412306",
   source: SOURCE_AXO,
+  notes: NOTES_CAME_AXO,
   fixingDistanceC: 800,
   configs: [
     row(90, 130, 130, 70),
@@ -111,6 +123,7 @@ export const CAME_AXO_5 = model({
   family: "AXO (elettromeccanico)",
   name: "AXO AX5024 / AX71230",
   source: SOURCE_AXO,
+  notes: NOTES_CAME_AXO,
   fixingDistanceC: 1100,
   configs: [row(90, 200, 220, 150), row(120, 220, 220, 100)],
 });

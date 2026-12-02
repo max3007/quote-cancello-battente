@@ -19,6 +19,7 @@
  * for Wingo 4, b = a - 20 for Wingo 5.
  */
 import type { ActuatorModel } from "../types";
+import { NOTES_NICE_WINGO } from "../notes";
 
 const ANGLE_NOTE =
   "Il grafico Nice dà fasce di apertura (es. 100°÷110°): qui l'angolo è il minimo della fascia.";
@@ -31,6 +32,7 @@ export const WINGO_4: ActuatorModel = {
   family: "Wingo",
   name: "Wingo 4 (WG4024, WG4000, WG4000/V1)",
   source: "manuale Nice Wingo, grafico 2 e tabella 1",
+  notes: NOTES_NICE_WINGO,
   fixingDistanceC: 700,
   maxStroke: 320,
   bodyLength: 770,
@@ -68,6 +70,7 @@ export const WINGO_5: ActuatorModel = {
   family: "Wingo",
   name: "Wingo 5 (WG5024, WG5000, WG5000/V1, WG3524HS)",
   source: "manuale Nice Wingo, grafico 2 e tabella 1",
+  notes: NOTES_NICE_WINGO,
   fixingDistanceC: 850,
   maxStroke: 470,
   bodyLength: 920,

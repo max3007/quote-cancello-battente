@@ -95,6 +95,19 @@ describe("catalog", () => {
     expect(findModel("nope")).toBeUndefined();
   });
 
+  it("gives every model its own manual's mounting notes", () => {
+    for (const m of ALL_MODELS)
+      for (const note of m.notes) expect(note.trim(), m.id).not.toBe("");
+    const notes = (id: string) => findModel(id)?.notes.join(" ") ?? "";
+    expect(notes("bft-phobos-bt-a25")).toMatch(/asole/);
+    expect(notes("bft-oro")).toMatch(/circa 5 mm/);
+    expect(notes("bft-p7-p45")).toMatch(/circa 10 mm/);
+    expect(notes("came-ati-3000")).not.toMatch(/asole/);
+    expect(notes("nice-toona-7")).not.toMatch(/150 mm/);
+    // Picture-only quick guides: no notes borrowed from other manuals.
+    expect(findModel("bft-phobos-bt-b25")?.notes).toEqual([]);
+  });
+
   it("has a default model in the catalog", () => {
     expect(ALL_MODELS).toContain(DEFAULT_MODEL);
   });

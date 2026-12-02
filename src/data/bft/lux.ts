@@ -8,6 +8,7 @@
  * are allowed only with the 110 mm bracket. Fig. 5 gives Z > 45 mm and C.
  */
 import type { ActuatorModel, GridCell } from "../types";
+import { NOTES_BFT_LUX } from "../notes";
 
 const _ = null;
 const SOURCE = "manuale BFT D811035_10, fig. 3-5";
@@ -18,6 +19,7 @@ export const LUX: ActuatorModel = {
   family: "Lux (oleodinamico)",
   name: "Lux / Lux B / Lux 2B / Lux L",
   source: SOURCE,
+  notes: NOTES_BFT_LUX,
   fixingDistanceC: 985,
   maxStroke: 270,
   bodyLength: 1025,
@@ -61,6 +63,7 @@ export const LUX_G: ActuatorModel = {
   family: "Lux (oleodinamico)",
   name: "Lux G / Lux GV",
   source: SOURCE,
+  notes: NOTES_BFT_LUX,
   fixingDistanceC: 1240,
   maxStroke: 390,
   bodyLength: 1300,

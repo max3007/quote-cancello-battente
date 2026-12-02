@@ -50,6 +50,8 @@ export interface ActuatorModel {
   name: string;
   /** Manual the data comes from (document code and figure). */
   source: string;
+  /** Mounting notes stated in the manual's text, shown under the results. */
+  notes: readonly string[];
   /** Fixing distance C between rear pivot and front bracket, in mm. */
   fixingDistanceC: number;
   /** Maximum useful stroke ("Cu MAX"), in mm. */
@@ -151,6 +153,8 @@ export interface RecommendedModel {
   family: string;
   name: string;
   source: string;
+  /** Mounting notes stated in the manual's text, shown under the results. */
+  notes: readonly string[];
   /** Distance from rear pivot to front bracket (L in FAAC manuals), mm. */
   fixingDistanceC: number;
   /** Largest useful stroke the model allows, in mm, when stated. */
@@ -187,6 +191,8 @@ export interface RangeModel {
   family: string;
   name: string;
   source: string;
+  /** Mounting notes stated in the manual's text, shown under the results. */
+  notes: readonly string[];
   /** Distance from rear pivot to front bracket, mm. */
   fixingDistanceC: number;
   maxStroke: number;

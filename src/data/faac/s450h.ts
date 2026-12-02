@@ -8,6 +8,7 @@
  * Fig. 5 gives 1060 mm from the rear pivot to the front bracket.
  */
 import type { RangeCell, RangeModel } from "../types";
+import { NOTES_FAAC_S450H } from "../notes";
 
 const _ = null;
 const c = (alpha: number, hole: number): RangeCell => ({ alpha, hole });
@@ -19,6 +20,7 @@ export const FAAC_S450H: RangeModel = {
   family: "S450H (oleodinamico)",
   name: "S450H",
   source: "manuale FAAC S450H 732699 Rev. C, par. 3.2, tab. 1",
+  notes: NOTES_FAAC_S450H,
   fixingDistanceC: 1060,
   maxStroke: 311,
   xMax: 170,

@@ -7,6 +7,7 @@
  * stroke (630 + 5 + 250 mm). The grey cell (a = b, 90°) is the optimal one.
  */
 import type { ActuatorModel } from "../types";
+import { NOTES_BFT_ORO } from "../notes";
 
 const _ = null;
 
@@ -16,6 +17,7 @@ export const ORO: ActuatorModel = {
   family: "Oro (oleodinamico)",
   name: "Oro / Oro E",
   source: "manuale BFT D811247_05, fig. 2-4",
+  notes: NOTES_BFT_ORO,
   fixingDistanceC: 885,
   maxStroke: 250,
   bodyLength: 950,

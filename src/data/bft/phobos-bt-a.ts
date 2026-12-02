@@ -7,6 +7,7 @@
  */
 import type { ActuatorModel } from "../types";
 import { THICKNESS_TABLE_LARGE, THICKNESS_TABLE_SMALL } from "./common";
+import { NOTES_BFT_PHOBOS_A } from "../notes";
 
 const _ = null;
 const SOURCE = "manuale BFT D812105 00100_02, fig. B";
@@ -17,6 +18,7 @@ export const PHOBOS_BT_A25: ActuatorModel = {
   family: "Phobos BT A",
   name: "Phobos BT A25",
   source: SOURCE,
+  notes: NOTES_BFT_PHOBOS_A,
   fixingDistanceC: 710,
   maxStroke: 290,
   bodyLength: 850,
@@ -56,6 +58,7 @@ export const PHOBOS_BT_A40: ActuatorModel = {
   family: "Phobos BT A",
   name: "Phobos BT A40",
   source: SOURCE,
+  notes: NOTES_BFT_PHOBOS_A,
   fixingDistanceC: 820,
   maxStroke: 400,
   bodyLength: 960,
