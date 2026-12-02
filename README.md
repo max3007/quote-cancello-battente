@@ -27,12 +27,15 @@ tables. Pick brand and model, then:
 | FAAC  | 415 (electromech.)  | 415, 415 L (all versions)               | 415 manual, par. 4.3  |
 | FAAC  | S418 (electromech.) | with stops, opening stop only, no stops | S418 manual, par. 3.3 |
 | FAAC  | 400 (hydraulic)     | standard, long                          | 400 manual, par. 3.2  |
+| FAAC  | S450H (hydraulic)   | S450H                                   | 732699 Rev. C, tab. 1 |
 
 BFT manuals give an a × b → angle table. FAAC manuals give only a few
 recommended installations plus the rules a + b = C (useful stroke) for 90°
 and a + b < C beyond 90°, so for FAAC the app lists those installations and
 checks measured values against the rules without giving an angle. FAAC
-letters differ: FAAC A, B, D are b, a, x here.
+letters differ: FAAC A, B, D are b, a, x here. The FAAC S450H manual instead gives the
+angle and the rear bracket hole by ranges of a and x; b follows from the
+hole (b = x + 50, 75 or 100 mm).
 
 Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
 manual, its figures and any choice made where the manual is ambiguous. To add
