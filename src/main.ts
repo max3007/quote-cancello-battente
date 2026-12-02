@@ -442,7 +442,11 @@ function renderModelInfo(model: Model): void {
     `interasse C ${model.fixingDistanceC} mm`,
     model.xMax ? `x massimo ${model.xMax} mm` : "",
   ].filter(Boolean);
-  const labels = isTableModel(model) ? "" : ` ${model.manualLabels}.`;
+  const labels = isTableModel(model)
+    ? model.angleNote
+      ? ` ${model.angleNote}`
+      : ""
+    : ` ${model.manualLabels}.`;
   $("#model-facts").textContent =
     `${model.name}: ${facts.join(", ")}.${labels}`;
   $("#source").textContent = `${model.brand} ${model.name}, ${model.source}`;

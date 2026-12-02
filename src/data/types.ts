@@ -62,6 +62,8 @@ export interface ActuatorModel {
   xMax?: number;
   /** Rear brackets with their Z range, when the manual lists them. */
   rearBrackets?: readonly RearBracket[];
+  /** How to read the alpha values, when the manual is not a plain table. */
+  angleNote?: string;
   /** Leaf thickness the alpha table was computed for, in mm, when stated. */
   referenceLeafThickness?: number;
   /** Column headers of the alpha table (a values, mm). */
