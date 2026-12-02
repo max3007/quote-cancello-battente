@@ -139,6 +139,48 @@ p {
   outline-offset: -5px;
 }
 
+/* Brand and model */
+.model-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.5rem;
+}
+
+.pick span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 0.2rem;
+}
+
+.pick select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.pick select:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.facts {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+body[data-thickness-table="no"] [data-needs="thickness-table"] {
+  display: none;
+}
+
 /* Fields */
 .fields {
   display: grid;

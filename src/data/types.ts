@@ -1,0 +1,110 @@
+/**
+ * Installation data model for external linear swing gate actuators.
+ *
+ * Every number comes from the manufacturer's manual and is transcribed
+ * verbatim. Symbols follow the BFT convention:
+ * - a: horizontal distance from the hinge axis to the rear pivot P
+ * - b: distance from the leaf axis to the rear pivot P
+ * - x: distance from the leaf axis to the pillar face
+ * - Z: b - x, length of rear bracket beyond the pillar face
+ * - C: fixing distance from rear pivot P to front bracket F (gate closed)
+ * - S: half the leaf thickness
+ * - alpha: leaf opening angle
+ */
+
+/** Leaf weight classes used by the b range table (BFT "table 1"). */
+export type WeightClass = 125 | 250;
+
+export interface BRange {
+  min: number;
+  max: number;
+}
+
+export interface ThicknessRow {
+  /** Half leaf thickness S, in mm. */
+  s: number;
+  bRange: Record<WeightClass, BRange>;
+}
+
+export interface GridCell {
+  a: number;
+  b: number;
+}
+
+/** A rear (pillar) bracket and the Z range it covers. */
+export interface RearBracket {
+  name: string;
+  zMin: number;
+  zMax: number;
+  /** True when the bracket is sold separately. */
+  optional: boolean;
+}
+
+export interface ActuatorModel {
+  /** Stable identifier, e.g. "bft-phobos-bt-a25". */
+  id: string;
+  brand: string;
+  family: string;
+  name: string;
+  /** Manual the data comes from (document code and figure). */
+  source: string;
+  /** Fixing distance C between rear pivot and front bracket, in mm. */
+  fixingDistanceC: number;
+  /** Maximum useful stroke ("Cu MAX"), in mm. */
+  maxStroke: number;
+  /** Overall body length, in mm. */
+  bodyLength: number;
+  /** Z = b - x must be greater than this value, in mm. */
+  zMinExclusive: number;
+  /** Maximum x allowed by the manual, in mm, when it states one. */
+  xMax?: number;
+  /** Rear brackets with their Z range, when the manual lists them. */
+  rearBrackets?: readonly RearBracket[];
+  /** Leaf thickness the alpha table was computed for, in mm, when stated. */
+  referenceLeafThickness?: number;
+  /** Column headers of the alpha table (a values, mm). */
+  aValues: readonly number[];
+  /** Row headers of the alpha table (b values, mm). */
+  bValues: readonly number[];
+  /** Maximum opening angle in degrees, indexed [row of b][column of a]. */
+  alpha: readonly (readonly (number | null)[])[];
+  /** Cells highlighted in the manual as optimal. */
+  optimal: readonly GridCell[];
+  /** Allowed b range by half leaf thickness S and leaf weight, when given. */
+  thicknessTable?: readonly ThicknessRow[];
+}
+
+/** Table cell value, or null when the cell is empty or outside the grid. */
+export function cellAlpha(
+  model: ActuatorModel,
+  a: number,
+  b: number,
+): number | null {
+  const col = model.aValues.indexOf(a);
+  const row = model.bValues.indexOf(b);
+  if (col < 0 || row < 0) return null;
+  return model.alpha[row]?.[col] ?? null;
+}
+
+export function isOptimal(model: ActuatorModel, a: number, b: number): boolean {
+  return model.optimal.some((c) => c.a === a && c.b === b);
+}
+
+/** 10 mm grid values from `from` to `to`, inclusive. */
+export function range10(from: number, to: number): number[] {
+  const out: number[] = [];
+  for (let v = from; v <= to; v += 10) out.push(v);
+  return out;
+}
+
+/**
+ * Optimal cells written as, for each b, the range of a values highlighted in
+ * the manual: `{ 100: [100, 120] }` means a = 100, 110, 120 at b = 100.
+ */
+export function optimalRanges(
+  ranges: Record<number, readonly [number, number]>,
+): GridCell[] {
+  return Object.entries(ranges).flatMap(([b, [from, to]]) =>
+    range10(from, to).map((a) => ({ a, b: Number(b) })),
+  );
+}

@@ -4,28 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1c2733" />
-    <title>Quote Phobos BT – cancello a battente</title>
+    <title>Quote cancello a battente</title>
   </head>
   <body>
     <header class="top">
-      <h1>Quote di installazione Phobos BT</h1>
+      <h1>Quote di installazione</h1>
       <p class="sub">Cancello a battente, attuatore lineare esterno</p>
     </header>
 
     <main class="layout">
       <section class="controls" aria-label="Dati del cancello">
-        <fieldset class="seg" aria-label="Modello">
-          <label
-            ><input type="radio" name="model" value="A25" checked /><span
-              >A25</span
-            ></label
-          >
-          <label
-            ><input type="radio" name="model" value="A40" /><span
-              >A40</span
-            ></label
-          >
-        </fieldset>
+        <div class="model-pick">
+          <label class="pick">
+            <span>Marca</span>
+            <select name="brand"></select>
+          </label>
+          <label class="pick">
+            <span>Modello</span>
+            <select name="model"></select>
+          </label>
+        </div>
+        <p id="model-facts" class="facts"></p>
 
         <fieldset class="seg" aria-label="Cosa vuoi fare">
           <label
@@ -98,7 +97,7 @@
             />
             <em>mm</em>
           </label>
-          <label class="field">
+          <label class="field" data-needs="thickness-table">
             <span>Peso anta <small>facoltativo, tab. 1</small></span>
             <select name="weight">
               <option value="">non indicato</option>
@@ -128,16 +127,12 @@
           Staffa anteriore e posteriore allineate, con le asole verso l'alto;
           fuori piano massimo ±30 mm.
         </li>
-        <li>
-          Le tabelle sono calcolate per ante spesse 20 mm (A25) e 40 mm (A40):
-          verifica sempre che non ci siano collisioni tra cancello e attuatore.
-        </li>
+        <li id="note-thickness"></li>
         <li>Usa le battute d'arresto a terra in apertura e in chiusura.</li>
       </ul>
       <p class="source">
-        Fonte: BFT Phobos BT A25 / A40, manuale D812105 00100_02, fig. B. La
-        distanza della staffa anteriore dal cardine è ricavata come C − a con le
-        staffe allineate.
+        Fonte: <span id="source"></span>. La distanza della staffa anteriore dal
+        cardine è ricavata come C − a con le staffe allineate.
       </p>
     </footer>
 

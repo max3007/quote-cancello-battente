@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { MODELS } from "../data/phobos-bt";
+import { findModel } from "../data/catalog";
 import { tableAlpha, thicknessRange, verify } from "./lookup";
 
-const A25 = MODELS.A25;
-const A40 = MODELS.A40;
+const A25 = findModel("bft-phobos-bt-a25")!;
+const A40 = findModel("bft-phobos-bt-a40")!;
 const codes = (r: ReturnType<typeof verify>) => r.warnings.map((w) => w.code);
 
 describe("tableAlpha", () => {

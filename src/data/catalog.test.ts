@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { ALL_MODELS, BRANDS, DEFAULT_MODEL, findModel } from "./catalog";
+import { cellAlpha, type ActuatorModel } from "./types";
+
+/**
+ * Cells where the manual itself breaks the "larger b never opens wider" rule,
+ * checked against the printed table: they are not transcription errors.
+ */
+const KNOWN_COLUMN_ANOMALIES: Record<string, readonly string[]> = {};
+
+describe.each(ALL_MODELS)("$name table data", (model: ActuatorModel) => {
+  it("has one row per b value and one column per a value", () => {
+    expect(model.alpha).toHaveLength(model.bValues.length);
+    for (const row of model.alpha)
+      expect(row).toHaveLength(model.aValues.length);
+  });
+
+  it("has grid headers in 10 mm steps", () => {
+    for (const values of [model.aValues, model.bValues]) {
+      values.slice(1).forEach((v, i) => expect(v - values[i]!).toBe(10));
+    }
+  });
+
+  it("has no empty first or last row and column", () => {
+    const rows = model.alpha;
+    expect(rows[0]!.some((v) => v != null)).toBe(true);
+    expect(rows[rows.length - 1]!.some((v) => v != null)).toBe(true);
+    expect(rows.some((r) => r[0] != null)).toBe(true);
+    expect(rows.some((r) => r[r.length - 1] != null)).toBe(true);
+  });
+
+  // Transcription sanity check: for a fixed a, a larger b never opens wider.
+  it("has non-increasing alpha down each column", () => {
+    const allowed = KNOWN_COLUMN_ANOMALIES[model.id] ?? [];
+    model.aValues.forEach((a, col) => {
+      let prev: { b: number; v: number } | null = null;
+      model.bValues.forEach((b, row) => {
+        const v = model.alpha[row]![col];
+        if (v == null) return;
+        if (prev && v > prev.v && !allowed.includes(`${a}/${b}`)) {
+          expect.fail(`a=${a}: b=${b} gives ${v}° > ${prev.v}° at b=${prev.b}`);
+        }
+        prev = { b, v };
+      });
+    });
+  });
+
+  it("has each row's filled cells contiguous", () => {
+    for (const row of model.alpha) {
+      const filled = row.map((v) => v != null);
+      const first = filled.indexOf(true);
+      const last = filled.lastIndexOf(true);
+      expect(filled.slice(first, last + 1).every(Boolean)).toBe(true);
+    }
+  });
+
+  it("has every optimal cell inside the table", () => {
+    for (const { a, b } of model.optimal)
+      expect(cellAlpha(model, a, b), `a=${a} b=${b}`).not.toBeNull();
+  });
+
+  it("has a plausible stroke and fixing distance", () => {
+    expect(model.maxStroke).toBeGreaterThan(0);
+    expect(model.fixingDistanceC).toBeGreaterThan(model.maxStroke);
+  });
+});
+
+describe("catalog", () => {
+  it("has unique model ids", () => {
+    const ids = ALL_MODELS.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("files every model under its own brand", () => {
+    for (const brand of BRANDS)
+      for (const m of brand.models) expect(m.brand).toBe(brand.name);
+  });
+
+  it("finds models by id and by legacy id", () => {
+    expect(findModel("bft-phobos-bt-a40")?.name).toBe("Phobos BT A40");
+    expect(findModel("A25")?.name).toBe("Phobos BT A25");
+    expect(findModel("nope")).toBeUndefined();
+  });
+
+  it("has a default model in the catalog", () => {
+    expect(ALL_MODELS).toContain(DEFAULT_MODEL);
+  });
+});

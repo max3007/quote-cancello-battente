@@ -1,4 +1,4 @@
-import { Z_MIN_EXCLUSIVE, type ActuatorModel } from "../data/phobos-bt";
+import type { ActuatorModel } from "../data/types";
 import type { VerifyResult, WarningCode } from "../core/lookup";
 
 export function warningText(
@@ -9,9 +9,9 @@ export function warningText(
   const maxB = model.bValues[model.bValues.length - 1];
   switch (code) {
     case "Z_TOO_SMALL":
-      return `Z = b − x = ${r.z} mm: deve essere maggiore di ${Z_MIN_EXCLUSIVE} mm. Aumenta b o riduci x.`;
+      return `Z = b − x = ${r.z} mm: deve essere maggiore di ${model.zMinExclusive} mm. Aumenta b o riduci x.`;
     case "B_ABOVE_TABLE":
-      return `b supera i ${maxB} mm della tabella ${model.name}. Ricava una nicchia nel pilastro (fig. N) o avvicina l'anta al filo pilastro (fig. O).`;
+      return `b supera i ${maxB} mm della tabella ${model.name}. Ricava una nicchia nel pilastro o avvicina l'anta al filo pilastro.`;
     case "OUT_OF_TABLE":
       return `Questa combinazione di a e b non è prevista nella tabella ${model.name}. Scegli valori dentro la tabella.`;
     case "B_OUTSIDE_THICKNESS_RANGE":

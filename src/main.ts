@@ -1,10 +1,6 @@
 import "./style.css";
-import {
-  MODELS,
-  type ActuatorModel,
-  type ModelId,
-  type WeightClass,
-} from "./data/phobos-bt";
+import { BRANDS, DEFAULT_MODEL, findModel } from "./data/catalog";
+import type { ActuatorModel, WeightClass } from "./data/types";
 import { verify, type LeafInfo } from "./core/lookup";
 import { suggest, type Suggestion } from "./core/suggest";
 import { drawingSvg } from "./ui/drawing";
@@ -13,7 +9,8 @@ import { warningText } from "./ui/messages";
 type Mode = "design" | "check";
 
 interface State {
-  model: ModelId;
+  /** Model id from the catalog. */
+  model: string;
   mode: Mode;
   a: string;
   b: string;
@@ -30,7 +27,7 @@ const STORAGE_KEY = "quote-phobos-bt";
 const SHOWN = 6;
 
 const defaults: State = {
-  model: "A25",
+  model: DEFAULT_MODEL.id,
   mode: "design",
   a: "150",
   b: "140",
@@ -48,7 +45,7 @@ function load(): State {
       localStorage.getItem(STORAGE_KEY) ?? "{}",
     ) as Partial<State>;
     const merged = { ...defaults, ...saved, picked: null, showAll: false };
-    if (!(merged.model in MODELS)) merged.model = defaults.model;
+    merged.model = findModel(merged.model)?.id ?? defaults.model;
     if (merged.mode !== "design" && merged.mode !== "check")
       merged.mode = defaults.mode;
     return merged;
@@ -63,6 +60,8 @@ const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
 const form = $<HTMLFormElement>("#inputs");
 const results = $<HTMLDivElement>("#results");
 const drawing = $<HTMLDivElement>("#drawing");
+const brandSelect = $<HTMLSelectElement>("select[name=brand]");
+const modelSelect = $<HTMLSelectElement>("select[name=model]");
 
 const num = (v: string): number | null => {
   if (v.trim() === "") return null;
@@ -80,7 +79,7 @@ function leafInfo(): LeafInfo | undefined {
 }
 
 const halfThickness = (model: ActuatorModel) =>
-  (num(state.thickness) ?? model.referenceLeafThickness) / 2;
+  (num(state.thickness) ?? model.referenceLeafThickness ?? 40) / 2;
 
 function quoteList(
   model: ActuatorModel,
@@ -112,7 +111,7 @@ function renderDesign(
   const list = suggest({ model, x, minAlpha, leaf });
   if (list.length === 0) {
     results.innerHTML = `<div class="status bad"><p>Nessuna combinazione del ${model.name} raggiunge ${minAlpha}° con x = ${x} mm.</p>
-      <p>Prova un'apertura minore${model.id === "A25" ? ", il modello A40" : ""}, una nicchia nel pilastro (fig. N) o l'anta più vicina al filo pilastro (fig. O).</p></div>`;
+      <p>Prova un'apertura minore, un modello più grande, una nicchia nel pilastro o l'anta più vicina al filo pilastro.</p></div>`;
     return null;
   }
   const key = (s: Suggestion) => `${s.a}/${s.b}`;
@@ -181,7 +180,8 @@ function renderCheck(
 function render(): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   document.body.dataset.mode = state.mode;
-  const model = MODELS[state.model];
+  const model = findModel(state.model) ?? DEFAULT_MODEL;
+  renderModelInfo(model);
   const sel =
     state.mode === "design" ? renderDesign(model) : renderCheck(model);
   const x = num(state.x);
@@ -199,6 +199,50 @@ function render(): void {
       : `<p class="empty">Lo schema appare quando le quote sono complete.</p>`;
 }
 
+const option = (value: string, label: string, selected: boolean) => {
+  const o = document.createElement("option");
+  o.value = value;
+  o.textContent = label;
+  o.selected = selected;
+  return o;
+};
+
+/** Brand list, and the selected brand's models grouped by family. */
+function fillModelSelects(model: ActuatorModel): void {
+  brandSelect.replaceChildren(
+    ...BRANDS.map((b) => option(b.name, b.name, b.name === model.brand)),
+  );
+  const brand = BRANDS.find((b) => b.name === model.brand);
+  const families = new Map<string, ActuatorModel[]>();
+  for (const m of brand?.models ?? [])
+    families.set(m.family, [...(families.get(m.family) ?? []), m]);
+  modelSelect.replaceChildren(
+    ...[...families].map(([family, models]) => {
+      const group = document.createElement("optgroup");
+      group.label = family;
+      group.append(
+        ...models.map((m) => option(m.id, m.name, m.id === model.id)),
+      );
+      return group;
+    }),
+  );
+}
+
+/** Model facts under the selectors and model-specific footer notes. */
+function renderModelInfo(model: ActuatorModel): void {
+  const facts = [
+    `corsa ${model.maxStroke} mm`,
+    `interasse C ${model.fixingDistanceC} mm`,
+    model.xMax ? `x massimo ${model.xMax} mm` : "",
+  ].filter(Boolean);
+  $("#model-facts").textContent = `${model.name}: ${facts.join(", ")}.`;
+  $("#source").textContent = `${model.brand} ${model.name}, ${model.source}`;
+  $("#note-thickness").textContent = model.referenceLeafThickness
+    ? `La tabella è calcolata per ante spesse ${model.referenceLeafThickness} mm: verifica sempre che non ci siano collisioni tra cancello e attuatore.`
+    : "Verifica sempre che non ci siano collisioni tra cancello e attuatore.";
+  document.body.dataset.thicknessTable = model.thicknessTable ? "yes" : "no";
+}
+
 function syncForm(): void {
   for (const name of [
     "a",
@@ -212,17 +256,21 @@ function syncForm(): void {
       HTMLInputElement | HTMLSelectElement;
     el.value = state[name];
   }
-  for (const name of ["model", "mode"] as const) {
-    const el = document.querySelector<HTMLInputElement>(
-      `input[name=${name}][value=${state[name]}]`,
-    );
-    if (el) el.checked = true;
-  }
+  const el = document.querySelector<HTMLInputElement>(
+    `input[name=mode][value=${state.mode}]`,
+  );
+  if (el) el.checked = true;
+  fillModelSelects(findModel(state.model) ?? DEFAULT_MODEL);
 }
 
 document.addEventListener("input", (e) => {
   const el = e.target as HTMLInputElement;
-  if (el.name === "model") state.model = el.value as ModelId;
+  if (el.name === "brand") {
+    const brand = BRANDS.find((b) => b.name === el.value);
+    if (!brand?.models[0]) return;
+    state.model = brand.models[0].id;
+    fillModelSelects(brand.models[0]);
+  } else if (el.name === "model") state.model = el.value;
   else if (el.name === "mode") state.mode = el.value as Mode;
   else if (el.name in state)
     (state as unknown as Record<string, string>)[el.name] = el.value;

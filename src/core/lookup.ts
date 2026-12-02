@@ -1,12 +1,11 @@
 import {
-  Z_MIN_EXCLUSIVE,
   cellAlpha,
   isOptimal,
   type ActuatorModel,
   type BRange,
   type GridCell,
   type WeightClass,
-} from "../data/phobos-bt";
+} from "../data/types";
 
 export type WarningCode =
   | "Z_TOO_SMALL"
@@ -84,11 +83,13 @@ export function tableAlpha(
 /**
  * Table 1 b range for a leaf. S values between table rows use the next row up;
  * S below the first row uses the first row; S above the last row returns null.
+ * Models without a thickness table return undefined.
  */
 export function thicknessRange(
   model: ActuatorModel,
   leaf: LeafInfo,
-): BRange | null {
+): BRange | null | undefined {
+  if (!model.thicknessTable) return undefined;
   const row = model.thicknessTable.find((r) => r.s >= leaf.s);
   return row ? row.bRange[leaf.weight] : null;
 }
@@ -98,19 +99,17 @@ export function verify({ model, a, b, x, leaf }: VerifyInput): VerifyResult {
   const z = b - x;
   const warnings: Warning[] = [];
 
-  if (z <= Z_MIN_EXCLUSIVE) warnings.push({ code: "Z_TOO_SMALL" });
+  if (z <= model.zMinExclusive) warnings.push({ code: "Z_TOO_SMALL" });
 
   const maxB = model.bValues[model.bValues.length - 1]!;
   if (b > maxB) warnings.push({ code: "B_ABOVE_TABLE" });
   else if (alpha === null) warnings.push({ code: "OUT_OF_TABLE" });
 
-  let range: BRange | null = null;
-  if (leaf) {
-    range = thicknessRange(model, leaf);
-    if (!range) warnings.push({ code: "THICKNESS_ABOVE_TABLE" });
-    else if (b < range.min || b > range.max)
-      warnings.push({ code: "B_OUTSIDE_THICKNESS_RANGE" });
-  }
+  const found = leaf ? thicknessRange(model, leaf) : undefined;
+  const range = found ?? null;
+  if (found === null) warnings.push({ code: "THICKNESS_ABOVE_TABLE" });
+  else if (range && (b < range.min || b > range.max))
+    warnings.push({ code: "B_OUTSIDE_THICKNESS_RANGE" });
 
   const onGrid = cells.length === 1;
   return {

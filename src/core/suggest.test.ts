@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MODELS } from "../data/phobos-bt";
+import { findModel } from "../data/catalog";
 import { verify } from "./lookup";
 import { suggest } from "./suggest";
 
-const A25 = MODELS.A25;
-const A40 = MODELS.A40;
+const A25 = findModel("bft-phobos-bt-a25")!;
+const A40 = findModel("bft-phobos-bt-a40")!;
 
 describe("suggest", () => {
   it("puts optimal cells first", () => {

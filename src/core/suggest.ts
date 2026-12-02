@@ -1,8 +1,4 @@
-import {
-  Z_MIN_EXCLUSIVE,
-  isOptimal,
-  type ActuatorModel,
-} from "../data/phobos-bt";
+import { isOptimal, type ActuatorModel } from "../data/types";
 import { thicknessRange, type LeafInfo } from "./lookup";
 
 export interface SuggestInput {
@@ -25,7 +21,8 @@ export interface Suggestion {
 }
 
 /**
- * Table cells reaching at least `minAlpha` with Z = b - x above 60 mm, best
+ * Table cells reaching at least `minAlpha` with Z = b - x above the model's
+ * minimum, best
  * first: optimal cells, then a and b closest to each other (steadier speed and
  * force, section 6.1), then the smallest angle that still reaches the target.
  */
@@ -40,7 +37,7 @@ export function suggest({
 
   model.bValues.forEach((b, row) => {
     const z = b - x;
-    if (z <= Z_MIN_EXCLUSIVE) return;
+    if (z <= model.zMinExclusive) return;
     model.aValues.forEach((a, col) => {
       const alpha = model.alpha[row]?.[col];
       if (alpha == null || alpha < minAlpha) return;
