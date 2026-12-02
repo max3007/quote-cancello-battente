@@ -1,24 +1,41 @@
-# Quote cancello a battente – Phobos BT
+# Quote cancello a battente
 
 Web app for installers: computes the mounting dimensions (a, b, x, Z, C) of
-BFT Phobos BT A25 / A40 linear actuators on swing gates.
+external linear actuators on swing gates, from the manufacturers' installation
+tables. Pick brand and model, then:
 
 - **Trova a e b**: from x and the required opening angle, lists the valid
-  a/b combinations (manual optimal cells first).
+  a/b combinations (manual optimal cells first, then those reachable with the
+  supplied rear bracket, then a close to b).
 - **Verifica quote**: from a, b and x measured on site, gives the maximum
-  opening angle and flags problems (Z ≤ 60 mm, values outside the tables,
-  b outside table 1).
+  opening angle and flags problems (Z too small, x above the model's maximum,
+  Z beyond the rear brackets, values outside the tables, b outside table 1).
+
+## Models
+
+| Brand | Family            | Models               | Source           |
+| ----- | ----------------- | -------------------- | ---------------- |
+| BFT   | Phobos BT A       | A25, A40             | D812105 00100_02 |
+| BFT   | Phobos BT B       | B25, B40, Veloce B35 | D814417 0ADA0_02 |
+| BFT   | Phobos AC A       | A25, A50             | D812106 00100_06 |
+| BFT   | Phobos AC B       | B25, B50             | D814419 0ADA0_03 |
+| BFT   | Kustos Ultra BT A | A25, A40             | D812871 00100_02 |
+| BFT   | Kustos Ultra BT B | B25, B40             | D814356 0AQ95_00 |
+
+Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
+manual, its figures and any choice made where the manual is ambiguous. To add
+a model, transcribe its table there, list it in `src/data/catalog.ts` and add
+a few cells read from the manual to the brand's test file.
 
 ## Source of the numbers
 
-All numbers come from the BFT manual _PHOBOS BT A25 - PHOBOS BT A40_
-(doc D812105 00100_02, fig. B, tables 1–3), transcribed in
-`src/data/phobos-bt.ts`. Values between grid cells use the **smallest** angle
-of the surrounding cells, never an interpolation, so the angle is never
-overstated.
+Values between grid cells use the **smallest** angle of the surrounding cells,
+never an interpolation, so the angle is never overstated. The tests check
+every table for shape and for the "larger b never opens wider" rule; the few
+cells where the printed manual breaks that rule are listed explicitly.
 
 The plan drawing is to scale but illustrative only. The front bracket distance
-from the hinge (C − a) assumes front and rear brackets aligned as in fig. H.
+from the hinge (C − a) assumes front and rear brackets aligned.
 
 ## Development
 
