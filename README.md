@@ -28,6 +28,9 @@ tables. Pick brand and model, then:
 | FAAC  | S418 (electromech.) | with stops, opening stop only, no stops | S418 manual, par. 3.3 |
 | FAAC  | 400 (hydraulic)     | standard, long                          | 400 manual, par. 3.2  |
 | FAAC  | S450H (hydraulic)   | S450H                                   | 732699 Rev. C, tab. 1 |
+| CAME  | ATI                 | A3000/A3024 (3 m), A5000/A5024 (5 m)    | FA01164M04            |
+| CAME  | KRONO               | KR300/302/310/312, KR510/512            | FA01158               |
+| CAME  | AXO                 | AX3024 & 230V, AX5024 & AX71230         | FA01165               |
 
 BFT manuals give an a × b → angle table. FAAC manuals give only a few
 recommended installations plus the rules a + b = C (useful stroke) for 90°
@@ -36,6 +39,10 @@ checks measured values against the rules without giving an angle. FAAC
 letters differ: FAAC A, B, D are b, a, x here. The FAAC S450H manual instead gives the
 angle and the rear bracket hole by ranges of a and x; b follows from the
 hole (b = x + 50, 75 or 100 mm).
+
+CAME manuals use the same recommended-installation format with this app's
+letters (A, B; their "C max" is the largest x, E the fixing distance) but
+state no stroke rule, so the check only tests x max and Z min.
 
 Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
 manual, its figures and any choice made where the manual is ambiguous. To add
