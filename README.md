@@ -55,7 +55,9 @@ bound of each zone. Rows below line "t" (not recommended values) and zones
 line. Nice Hyppo (scanned manual) and Hopp (curved arm) are not included.
 
 Each model lives in `src/data/<brand>/<family>.ts` with a comment naming the
-manual, its figures and any choice made where the manual is ambiguous. To add
+manual, its figures and any choice made where the manual is ambiguous.
+Its `notes` list the mounting advice the manual states in its text (shared
+lists in `src/data/notes.ts`); picture-only quick guides get none. To add
 a model, transcribe its table there, list it in `src/data/catalog.ts` and add
 a few cells read from the manual to the brand's test file.
 
